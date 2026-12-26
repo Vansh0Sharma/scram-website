@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scram — A circuit breaker for AI agents</title>
+<meta name="description" content="Catch runaway loops, track spending and control agent execution with Scram, a local-first Rust proxy.">
+<meta name="theme-color" content="#06080a">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head><body>
+<header id="top"><a class="brand" href="#top">SCRAM</a>
+<nav><a href="#how">How it works</a><button data-doc>Docs</button><a class="repo" href="#source"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.24c-3.34.72-4.04-1.42-4.04-1.42-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.32c0 .32.22.7.83.58A12 12 0 0 0 12 0Z"/></svg>GitHub ↗︎</a></nav></header>
+<main>
+<div class="hero">
+<div><small><i></i>Open source · Built with Rust</small>
+<h1>Your AI agents<br>need a<br><em>circuit breaker.</em></h1>
+<p>Scram is a local proxy that stops runaway loops and tracks AI agent spending.</p>
+<div class="actions"><a class="primary" href="#start">Get started →</a><button class="under" id="run">▷  Run demo</button></div></div>
+<button class="machine" aria-label="Trip the breaker by running the selected demo">
+<svg viewBox="706 95 780 480" aria-hidden="true">
+<image href="assets/breaker.webp" width="1536" height="1024"/>
+<g class="live"><path stroke="#06080a" stroke-width="32" d="M722 326H825L852 350H1006M775 212H958M1320 228H1447"/>
+<path class="wire" d="M733 326H822L846 350H1006"/><text x="798" y="219" id="signal">MONITORING</text><text x="1330" y="235">3 ACTIVE</text>
+<path fill="#17191b" d="M1122 282L1196 265 1219 312 1237 403 1160 438 1131 394Z"/>
+<image href="assets/breaker.webp" width="1536" height="1024" clip-path="polygon(1124px 285px,1195px 268px,1217px 312px,1234px 401px,1162px 433px,1134px 387px)" transform="translate(0 700) scale(1 -1)"/></g>
+<g class="alt"><rect x="775" y="193" width="183" height="31" fill="#06080a"/><text x="787" y="218" id="fault"></text></g>
+<g class="pulses" data-paths="M737 277H823L853 306H1014|M741 375H825L851 397H1023|M1246 332H1344L1377 299H1469|M1240 375H1355L1384 346H1468"></g>
+</svg></button></div>
+<div id="demo" class="panel">
+<div class="bar"><b><em>$</em> scram --mock --tui</b><span>Simulation</span><button id="replay">↻ Replay</button></div>
+<div id="scenarios" class="tabs"><button>Tool loop</button><button>Budget limit</button><button>Context size</button></div>
+<div id="agents"></div><div class="log" role="status"></div>
+</div>
+<div class="record"><a href="https://github.com/Vansh0Sharma/scram/blob/main/docs/mock-tui.gif" target="_blank" rel="noopener">▷ Watch the actual terminal recording ↗︎</a></div>
+<section><small>01 / THE PROBLEM</small><h2>Is your agent making <em>progress?</em></h2>
+<div class="three">
+<article><svg viewBox="0 0 330 120"><defs><g id="doc"><rect width="40" height="34" rx="5"/><path d="M8 9h23M8 17h23M8 25h16"/></g></defs><rect x="3" y="12" width="324" height="96" rx="48"/><path d="M156 5l8 7-8 7m8 82-8 7 8 7M77 60h20m-6-6 6 6-6 6m60-6h20m-6-6 6 6-6 6m60-6h20m-6-6 6 6-6 6"/><use href="#doc" x="31" y="43"/><use href="#doc" x="105" y="43"/><use href="#doc" x="179" y="43"/><use href="#doc" x="253" y="43"/><g class="pulses" data-paths="M50 12H280a48 48 0 0 1 0 96H50a48 48 0 0 1 0-96"></g></svg><h3>Repeated calls</h3>The same tool runs again and again.</article>
+<article><svg viewBox="0 0 330 120" class="grid"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#ff5c35" stop-opacity=".45"/><stop offset="1" stop-color="#ff5c35" stop-opacity="0"/></linearGradient></defs><path class="rise" fill="url(#shade)" d="M4 115V102H50V86H100V74H144V58H194V48H249V25H297V10H324V115" /><circle cx="324" cy="10" r="4"/></svg><h3>Runaway spend</h3>Parallel agents burn through a budget.</article>
+<article><svg viewBox="0 0 330 120"><use href="#doc" transform="translate(9 43) scale(2)" fill="#090b0d"/><use href="#doc" transform="translate(70 24) scale(2.6)" fill="#090b0d"/><use href="#doc" class="stack" transform="translate(166 4) scale(3.25)" fill="#090b0d"/></svg><h3>Context bloat</h3>Each turn carries more history.</article></div></section>
+<section id="how"><small>02 / HOW IT WORKS</small><h2>Put Scram between agents and <em>models.</em></h2>
+<svg class="flow" viewBox="45 565 1440 340" role="img" aria-label="Planner and coder requests reach OpenAI and Ollama. Scram blocks the looping researcher."><image href="assets/flow.webp" width="1536" height="1024"/><g class="pulses" data-paths="M275 661H507L544 696H698|M275 800H505L538 769H702|M887 713H1047L1091 670H1300|M884 759H1047L1088 790H1300"></g></svg>
+<p>Keep your SDK. Point it at Scram and choose your limits.</p></section>
+<section><small>03 / FEATURES</small><h2>Control each <em>agent.</em></h2><div id="features" class="three"></div></section>
+<section id="start" class="split"><div><small>04 / QUICKSTART</small><h2>Try a loop for <em>free.</em></h2><p>Already have Scram? Run a mock session without a model key.</p><a id="source" class="under" href="#setup">Install from source ↓</a></div>
+<div class="panel quick"><div class="tabs" id="setup"><button>Mock run</button><button>Ollama</button><button>OpenAI</button><button>Anthropic</button><button>Install</button></div><div class="command"><em>$</em><code></code><button id="copy" aria-label="Copy command">⧉</button></div><div id="note" role="status"></div><a id="more" class="under" target="_blank" rel="noopener"></a></div></section>
+<section class="split"><div><small>05 / PRIVACY</small><h2>Your monitoring<br>runs <em>locally.</em></h2><p>Scram tracks usage and detects loops on your machine. Telemetry stays in local SQLite.</p><p>If you use a remote model, requests still go to that provider.</p></div>
+<svg viewBox="728 55 757 464" role="img" aria-label="Local telemetry storage"><image href="assets/local.webp" width="1536" height="1024"/><g class="pulses" data-paths="M1048 345H1143L1171 312H1235|M1050 377H1131L1154 356H1236|M1051 412H1149L1164 398H1234"></g><circle class="led" cx="863" cy="412" r="5"/></svg></section>
+<section class="end"><h2>Catch the next <em>loop.</em></h2><div class="actions"><a href="#start" class="primary">Try Scram →</a><button data-doc>Read the docs ↗︎</button></div></section>
+</main>
+<footer><a class="brand" href="#top">SCRAM</a><nav><span>MIT License</span><a href="#source" class="repo">GitHub ↗︎</a><button data-doc>Docs</button><a href="#source" class="repo" id="contributors">Contributors</a></nav></footer>
+<dialog><form method="dialog"><button aria-label="Close">×</button></form><small>SCRAM / GUIDE</small><h2>Quick reference</h2><div id="guide"></div><a href="#start" class="primary" id="jump">Quickstart →</a></dialog>
+</body></html>

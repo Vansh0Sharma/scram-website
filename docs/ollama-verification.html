@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090B0D">
+  <meta name="description" content="Reproduce Scram v0.1.2 measured-stop node-budget verification with a local Ollama model.">
+  <title>Scram v0.1.2 — Local Ollama verification</title>
+  <link rel="canonical" href="https://vansh0sharma.github.io/scram-website/docs/ollama-verification.html">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="../">SCRAM</a>
+  <nav aria-label="Verification report"><a href="../#ollama">Back to homepage ↗</a></nav>
+</header>
+<main id="main" class="evidence">
+  <article>
+    <p class="eyebrow">ENGINEERING VERIFICATION · SIMULATED PRICING</p>
+    <h1>Local Ollama verification</h1>
+    <p>One sequential run used the tagged Scram v0.1.2 source build on macOS 26.7.3 arm64 and Ollama 0.40.21 with <code>qwen3:4b</code>. Scram applied the <code>gpt-4.1-mini-2025-04-14</code> pricing profile to estimate a simulated USD cost for Ollama usage. The per-node allowance was $0.000001.</p>
+    <section>
+      <h2>Request results</h2>
+      <p>All three requests used the same session and prompt. Upstream calls were counted from Ollama’s loopback access log for <code>POST /v1/chat/completions</code>.</p>
+      <table>
+        <thead><tr><th scope="col">Request</th><th scope="col">Expected</th><th scope="col">Observed</th><th scope="col">Ollama calls</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Researcher initial</th><td>HTTP 200</td><td>HTTP 200</td><td>1</td></tr>
+          <tr><th scope="row">Researcher retry</th><td>HTTP 429</td><td>HTTP 429</td><td>0</td></tr>
+          <tr><th scope="row">Planner initial</th><td>HTTP 200</td><td>HTTP 200</td><td>1</td></tr>
+        </tbody>
+      </table>
+      <p>The refusal was <code>agent_circuit_breaker_tripped</code>, with reason <code>budget_limit</code> and scope <code>node</code>. Scram reported 212 whole microdollars of settled researcher spend when it refused the retry. The session report recorded one blocked request and zero unresolved calls.</p>
+    </section>
+    <section>
+      <h2>Reproduce the check</h2>
+      <p>Build or install <a class="under" href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2">Scram v0.1.2</a>, put it on your PATH, and start an idle local Ollama instance on port 11434 with <code>qwen3:4b</code> already installed. Confirm the model appears in <code>ollama list</code>. In a fresh writable directory, create the route configuration and start Scram.</p>
+      <pre class="command"><code>cat &gt; routes.toml &lt;&lt;'TOML'
+[defaults]
+openai = "ollama"
+anthropic = "unused"
+
+[targets.ollama]
+dialect = "openai"
+base_url = "http://127.0.0.1:11434"
+
+[targets.ollama.models."qwen3:4b"]
+pricing_profile = "gpt-4.1-mini-2025-04-14"
+
+[targets.unused]
+dialect = "anthropic"
+base_url = "http://127.0.0.1:1"
+TOML
+
+scram serve --routes routes.toml --db verify.db --headless \
+  --port 18773 --node-dollar-limit 0.000001</code></pre>
+      <p>Wait for Scram’s listening message. From another terminal in the same directory, send these three sequential requests. Follow Ollama’s server access log while the commands run and check the change in POST count for each request.</p>
+      <pre class="command"><code>for node in researcher researcher planner; do
+  curl -sS -w '\nHTTP %{http_code}\n' \
+    http://127.0.0.1:18773/v1/chat/completions \
+    -H 'Content-Type: application/json' \
+    -H 'X-Agent-Session: ollama-node-cap' \
+    -H "X-Agent-Node: $node" \
+    -d '{"model":"qwen3:4b","messages":[{"role":"user","content":"Name one planet. /no_think"}],"max_tokens":128}'
+done
+
+scram report --db verify.db --session ollama-node-cap --format json</code></pre>
+      <p>Check that the first response settled above the node allowance, the retry added zero upstream POSTs, and the planner’s request added one. Stop Scram with Ctrl+C.</p>
+    </section>
+    <section>
+      <h2>Scope</h2>
+      <p>This was one local workflow with simulated costs. Settled usage can vary with model output. With measured-stop enforcement, a request already admitted can settle above its allowance. An HTTP 200 only establishes that the planner’s next request was admitted and succeeded in this run.</p>
+      <p><a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md#connect-a-local-ollama-model">Tagged Ollama setup guide ↗</a> · <a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/tests/http.rs">HTTP node-budget test ↗</a></p>
+    </section>
+  </article>
+</main>
+</body>
+</html>

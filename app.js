@@ -1,139 +1,412 @@
-// Public project links
-const repository = 'https://github.com/Vansh0Sharma/scram';
-const $ = s => document.querySelector(s);
-const all = s => [...document.querySelectorAll(s)];
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const features = [
- ['Circuit breakers','Block repeated tool calls.','M6 6h20v20H6zM9 6V2h14v4M9 26v4h14v-4M14 12a5 5 0 1 0 4 0M16 10v5'],
- ['Agent budgets','Set spend and token limits.','M2 9l14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7'],
- ['Semantic warnings','Spot repeated plans locally.','M16 2L1 29h30zM16 12v7m0 4v1'],
- ['Context protection','Reject oversized prompts.','M16 2L4 7v9q0 8 12 14 12-6 12-14V7zM12 15h8v7h-8zM13 15v-2a3 3 0 0 1 6 0v2'],
- ['Live telemetry','Watch spend and latency.','M3 28V18h5v10zM14 28V11h5v17zM25 28V4h5v24z'],
- ['Incident reports','Find the turn that tripped a rule.','M6 2h13l8 8v20H6zM19 2v8h8M11 16h11m-11 6h7']
+const $ = (selector) => document.querySelector(selector);
+const all = (selector) => [...document.querySelectorAll(selector)];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const agentNames = ['Planner', 'Researcher', 'Coder'];
+const running = ['healthy', 'RUNNING', 100];
+const sessionTripped = ['blocked', 'SESSION TRIPPED', 100];
+const sessionRefused = ['blocked', 'BLOCKED · 429', 100];
+const scenarios = [
+  {
+    description: 'The default threshold is 3 matching completed tool calls per node within its last 32 tool invocations in the session. The breaker opens during settlement and applies to future requests across the session.',
+    steps: [
+      ['MONITORING', 'healthy', running, 'Planner, researcher, and coder are running.'],
+      ['MONITORING', 'healthy', ['healthy', '1 / 3 MATCHES', 33], 'Researcher’s first eligible search_docs call settles.'],
+      ['REPEATED CALL', 'warning', ['warning', '2 / 3 MATCHES', 67], 'A second search_docs call with identical arguments settles.'],
+      ['SETTLEMENT', 'warning', ['warning', '3 / 3 MATCHES', 100], 'The third matching call settles. The threshold is reached.'],
+      ['SESSION TRIPPED', 'blocked', sessionTripped, 'Scram opens the session circuit as part of that settlement. Already admitted requests can still settle.', sessionTripped, sessionTripped],
+      ['SESSION TRIPPED', 'blocked', sessionTripped, 'Planner’s next request is refused before dispatch · HTTP 429 · agent_circuit_breaker_tripped', sessionRefused, sessionTripped],
+      ['SESSION TRIPPED', 'blocked', sessionTripped, 'Coder’s next request also receives HTTP 429. Further requests in this session stay blocked.', sessionRefused, sessionRefused],
+    ],
+  },
+  {
+    description: 'Measured-stop checks settled spend before dispatch. An admitted call can settle above the allowance. The node cap then blocks that node’s next request while eligible siblings continue.',
+    steps: [
+      ['MONITORING', 'healthy', ['healthy', 'RUNNING · $1.84 / $2.00', 92], 'Researcher has settled $1.84 against a $2.00 node allowance.'],
+      ['REQUEST ADMITTED', 'healthy', ['healthy', 'ADMITTED · $1.84 / $2.00', 92], 'Scram admits the researcher’s next request based on settled usage.'],
+      ['NODE LIMIT REACHED', 'warning', ['warning', 'LIMIT REACHED · $2.06 / $2.00', 100], 'The admitted request settles in full at $2.06 total.'],
+      ['RESEARCHER BLOCKED', 'blocked', ['blocked', 'BLOCKED · HTTP 429', 100], 'Researcher’s next request is refused before dispatch · HTTP 429 · agent_circuit_breaker_tripped · reason: budget_limit · scope: node.'],
+      ['RESEARCHER BLOCKED', 'blocked', ['blocked', 'BLOCKED · HTTP 429', 100], 'The planner’s eligible request reaches the model and succeeds · HTTP 200. The coder remains eligible in the same session.', ['healthy', 'RUNNING · HTTP 200', 100]],
+    ],
+  },
+  {
+    description: 'For this supported OpenAI text request, Scram locally tokenizes a compact JSON projection with json-v1/o200k_base. The example values are illustrative estimates. The client prunes the history and retries.',
+    steps: [
+      ['PREFLIGHT CHECK', 'warning', ['warning', '12,400 / 8,000 EST. TOKENS', 100], 'Scram measures the researcher’s projected input against --max-prompt-tokens 8000.'],
+      ['PROMPT REJECTED', 'blocked', ['blocked', 'REJECTED · HTTP 413', 100], 'Scram refuses the prompt before dispatch · HTTP 413 · prompt_limit_exceeded.'],
+      ['RETRY READY', 'warning', ['warning', '6,200 / 8,000 EST. TOKENS', 77.5], 'The client prunes its history and resubmits. The new estimate is 6,200 tokens.'],
+      ['RECOVERED · HTTP 200', 'healthy', ['healthy', 'RECOVERED · HTTP 200', 77.5], 'The retry passes preflight, reaches the upstream model, and succeeds · HTTP 200.'],
+    ],
+  },
 ];
-$('#features').innerHTML=features.map(([name,desc,path])=>`<article><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${path}"/></svg><div><h3>${name}</h3>${desc}</div></article>`).join('');
-const scenarios=[
- ['Repeated search_docs call. Circuit opened for researcher.','search_docs repeated 3 times','LOOP BLOCKED',48],
- ['Researcher reached its $2 budget. Planner and coder continue.','Researcher spent $1.84 of $2.00','BUDGET LIMIT',72],
- ['Researcher prompt rejected. 12,400 tokens exceed the 8,000 limit.','Checking researcher prompt size','PROMPT LIMIT',31]
-];
-$('#agents').innerHTML=['planner','researcher','coder'].map(name=>`<div class="row"><b>${name}</b><div class="track"><div></div></div><strong>RUNNING</strong></div>`).join('');
-function select(group,n){
- all(group+' button').forEach((el,i)=>el.setAttribute('aria-pressed',i===n));
+
+const machine = $('.machine');
+const demoPanel = $('.demo-panel');
+const log = $('.log');
+const pause = $('#pause');
+const scenarioButtons = all('#scenarios button');
+const lanes = all('.signal');
+const visible = new Set();
+const rows = agentNames.map((name) => {
+  const row = document.createElement('div');
+  row.className = 'agent';
+  row.innerHTML = `<b>${name}</b><span class="track" aria-hidden="true"><span></span></span><strong></strong>`;
+  $('#agents').append(row);
+  return row;
+});
+
+const stepDuration = 1000;
+let selectedScenario = 0;
+let nextStep = 0;
+let timer = null;
+let paused = false;
+let hasStarted = false;
+
+function displayAgent(index, [tone, label, progress]) {
+  rows[index].dataset.state = tone;
+  rows[index].querySelector('.track span').style.width = `${progress}%`;
+  rows[index].querySelector('strong').textContent = label;
+  lanes[index].dataset.state = tone;
 }
-let current=0,frame;
-const rows=all('.row'),machine=$('.machine');
-function demo(n,animate=true){
- cancelAnimationFrame(frame);
- current=n;
- select('#scenarios',n);
- const [result,warning,fault,limit]=scenarios[n];
- $('#fault').textContent=fault;
- document.body.classList.toggle('alternate',n!==0);
- const start=performance.now();
- let last='';
- function draw(now){
-  const t=animate&&!motion.matches?Math.min(1,(now-start)/4100):1;
-  const phase=t>=.65?'blocked':t>.38?'warning':'running';
-  const blocked=phase==='blocked';
-  if(last!==phase){
-   last=phase;
-   document.body.classList.toggle('play',!blocked);
-   document.body.classList.toggle('warning',phase==='warning');
-   document.body.classList.toggle('tripped',animate&&blocked);
-   $('#signal').textContent=phase==='warning'?'CHECKING':'MONITORING';
-   rows[1].classList.toggle('blocked',blocked);
-   rows[1].style.color=phase==='warning'?'#f5b942':'';
-   rows[1].lastElementChild.textContent=blocked?'BLOCKED':phase==='warning'?'WARNING':'RUNNING';
-   $('.log').innerHTML='<span>[10:24:'+(blocked?'17':phase==='warning'?'16':'14')+']</span>'+(blocked?result:phase==='warning'?warning:'Monitoring three agents…');
+
+function drawStep([label, tone, researcher, event, planner, coder]) {
+  const isSessionTripped = label === 'SESSION TRIPPED';
+  machine.dataset.state = tone;
+  machine.classList.toggle('session-tripped', isSessionTripped);
+  $('#signal').textContent = label;
+  demoPanel.dataset.state = tone;
+  displayAgent(0, planner ?? running);
+  displayAgent(1, researcher);
+  displayAgent(2, coder ?? running);
+  const item = document.createElement('li');
+  const time = document.createElement('span');
+  time.className = 'log-time';
+  time.textContent = `[10:24:${13 + nextStep}]`;
+  item.append(time, event);
+  log.append(item);
+  if (nextStep > 1) log.scrollTop = log.scrollHeight;
+  if (!reducedMotion.matches) $('#announcement').textContent = event;
+}
+
+function updatePlayback() {
+  const pending = hasStarted && nextStep < scenarios[selectedScenario].steps.length;
+  pause.disabled = !pending;
+  pause.textContent = paused && pending ? 'Resume' : 'Pause';
+  machine.classList.toggle('playing', pending && !paused && visible.has(machine) && !document.hidden);
+}
+
+function schedule() {
+  clearTimeout(timer);
+  updatePlayback();
+  if (pause.disabled || paused || !visible.size || document.hidden) return;
+  timer = setTimeout(advance, stepDuration);
+}
+
+function advance() {
+  drawStep(scenarios[selectedScenario].steps[nextStep++]);
+  schedule();
+}
+
+function finishImmediately() {
+  clearTimeout(timer);
+  const steps = scenarios[selectedScenario].steps;
+  while (nextStep < steps.length) drawStep(steps[nextStep++]);
+  $('#announcement').textContent = steps.at(-1)[3];
+  updatePlayback();
+}
+
+function setScenario(index, play) {
+  clearTimeout(timer);
+  selectedScenario = index;
+  hasStarted = play;
+  nextStep = 0;
+  paused = false;
+  log.replaceChildren();
+  $('#announcement').textContent = '';
+  $('#scenario-description').textContent = scenarios[index].description;
+  scenarioButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+  if (play && reducedMotion.matches) {
+    finishImmediately();
+  } else if (play) {
+    advance();
+  } else {
+    displayAgent(0, running);
+    displayAgent(1, running);
+    displayAgent(2, running);
+    const item = document.createElement('li');
+    item.textContent = 'Choose a scenario or press Replay to begin.';
+    log.append(item);
+    updatePlayback();
   }
-  rows.forEach((r,i)=>r.querySelector('.track div').style.width=(i===1?limit*Math.min(1,t/.65):5+95*t)+'%');
-  if(t<1)frame=requestAnimationFrame(draw);
- }
- draw(start);
 }
-all('#scenarios button').forEach((b,i)=>b.onclick=()=>demo(i));
-$('#replay').onclick=machine.onclick=()=>demo(current);
-$('#run').onclick=()=>{demo(current);$('#demo').scrollIntoView({block:'nearest'})};
-demo(0,false);
-machine.onpointermove=e=>{
- if(e.pointerType!=='mouse'||motion.matches)return;
- const box=machine.getBoundingClientRect();
- machine.style.setProperty('--y',((e.clientX-box.left)/box.width-.5)*9+'deg');
- machine.style.setProperty('--x',(.5-(e.clientY-box.top)/box.height)*8+'deg');
-};
-machine.onpointerleave=()=>machine.removeAttribute('style');
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
- if(e.isIntersecting)e.target.classList.add('seen');
-}),{threshold:.12});
-all('section').forEach(s=>observer.observe(s));
-function packets(){
- all('.pulses').forEach(g=>{
-  g.innerHTML=motion.matches?'':g.dataset.paths.split('|').map((path,i)=>`<circle r="4" fill="white" stroke="none" style="filter:drop-shadow(0 0 5px #78ffba)"><animateMotion dur="${2.1+i*.25}s" begin="-${i*.82}s" repeatCount="indefinite" path="${path}"/></circle>`).join('');
- });
-}
-packets();motion.addEventListener('change',()=>{packets();demo(current,false)});
-const setup=[
-  [
-    "scram --mock --tui",
-    "Mock mode · No API spend",
-    "",
-    ""
-  ],
-  [
-    "ollama list",
-    "Check for qwen3:4b, then configure the local route.",
-    "/#3-connect-a-local-ollama-model",
-    "Ollama setup"
-  ],
-  [
-    "from openai import OpenAI\n\nbase = \"http://127.0.0.1:8080\"\nresearcher = OpenAI(\n    api_key=\"dummy\", base_url=base + \"/v1\",\n    default_headers={\"X-Agent-Session\": \"sdk-breaker\", \"X-Agent-Node\": \"researcher\",\n                     \"X-Scram-Upstream\": \"chat\"},\n)",
-    "Python · Example routes and dummy key for loopback testing.",
-    "/blob/main/SDK-QUICKSTART.md",
-    "SDK setup"
-  ],
-  [
-    "from anthropic import Anthropic\n\nbase = \"http://127.0.0.1:8080\"\nplanner = Anthropic(\n    api_key=\"dummy\", base_url=base,\n    default_headers={\"X-Agent-Session\": \"sdk-breaker\", \"X-Agent-Node\": \"planner\",\n                     \"X-Scram-Upstream\": \"messages\"},\n)",
-    "Python · Example routes and dummy key for loopback testing.",
-    "/blob/main/SDK-QUICKSTART.md",
-    "SDK setup"
-  ],
-  [
-    "git clone https://github.com/Vansh0Sharma/scram.git\ncd scram\ncargo install --path . --root \"$HOME/.local\" --locked\nexport PATH=\"$HOME/.local/bin:$PATH\"\nscram --version",
-    "Requires Git, Rust, Cargo and a system linker.",
-    "/#1-install-from-source",
-    "Installation guide"
-  ]
+
+const visibility = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) visible.add(entry.target);
+    else visible.delete(entry.target);
+  }
+  schedule();
+});
+visibility.observe(machine);
+visibility.observe(demoPanel);
+document.addEventListener('visibilitychange', schedule);
+reducedMotion.addEventListener('change', () => {
+  if (hasStarted && reducedMotion.matches && !pause.disabled) finishImmediately();
+});
+scenarioButtons.forEach((button, i) => button.addEventListener('click', () => setScenario(i, true)));
+$('#replay').addEventListener('click', () => setScenario(selectedScenario, true));
+machine.addEventListener('click', () => {
+  $('#demo').scrollIntoView({ block: 'nearest' });
+  setScenario(selectedScenario, true);
+});
+$('#run').addEventListener('click', () => setScenario(selectedScenario, true));
+pause.addEventListener('click', () => {
+  paused = !paused;
+  schedule();
+});
+setScenario(0, false);
+
+const repo = 'https://github.com/Vansh0Sharma/scram';
+const tag = `${repo}/blob/v0.1.2`;
+const archive = 'https://github.com/Vansh0Sharma/scram/releases/download/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz';
+const checksum = $('#checksum').href;
+const setup = [
+  {
+    id: 'linux',
+    label: 'Linux x86_64',
+    prerequisites: 'v0.1.2 preview · x86_64 Linux with glibc, curl, tar, sha256sum and install. Tested on Debian 12.15 with glibc 2.36.',
+    command: [
+      `curl -fLO ${archive} &&`,
+      `  curl -fLO ${checksum} &&`,
+      '  sha256sum -c scram-0.1.2-linux-x86_64.tar.gz.sha256 &&',
+      '  tar -xzf scram-0.1.2-linux-x86_64.tar.gz &&',
+      '  install -Dm755 scram-0.1.2-linux-x86_64/scram "$HOME/.local/bin/scram" &&',
+      '  export PATH="$HOME/.local/bin:$PATH" &&',
+      '  scram --version &&',
+      '  scram --mock --tui',
+    ].join('\n'),
+    next: 'Run in a fresh directory. The archive is checked before extraction. Press q to exit the offline demo.',
+    doc: 'README.md#quick-install-for-linux-x86_64',
+    link: 'Linux installation guide',
+  },
+  {
+    id: 'source',
+    label: 'Build from source',
+    prerequisites: 'Install Git, Rust, Cargo and a system linker. This checkout builds the tagged v0.1.2 preview.',
+    command: [
+      `git clone --branch v0.1.2 --depth 1 ${repo}.git &&`,
+      '  cd scram &&',
+      '  cargo install --path . --root "$HOME/.local" --locked &&',
+      '  export PATH="$HOME/.local/bin:$PATH" &&',
+      '  scram --version',
+    ].join('\n'),
+    next: 'Switch to Mock demo for an offline run. The guide also covers installation from the checksummed source archive.',
+    doc: 'README.md#install-from-source-on-macos-and-other-platforms',
+    link: 'Source installation guide',
+  },
+  {
+    id: 'mock',
+    label: 'Mock demo',
+    prerequisites: 'Install Scram and make it available on PATH. The mock works offline without API credentials or model files.',
+    command: 'scram --mock --tui',
+    next: 'Watch turn 4 settle and trip the circuit, then watch the planner’s next request get blocked. Press q to quit.',
+    doc: 'README.md#try-without-an-api-key',
+    link: 'Mock demo guide',
+  },
+  {
+    id: 'ollama',
+    label: 'Ollama',
+    prerequisites: 'Install Scram, start Ollama on loopback, and have qwen3:4b installed. The tagged SDK walkthrough uses Python 3.',
+    command: [
+      'ollama list',
+      '# Create routes.toml from the Ollama setup guide linked below.',
+      'scram serve --routes routes.toml --db local.db --headless',
+    ].join('\n'),
+    next: 'Send the guide’s sample request to the loopback proxy. Its pricing profile simulates spending on the local model.',
+    doc: 'README.md#connect-a-local-ollama-model',
+    link: 'Ollama setup guide',
+  },
+  {
+    id: 'openai',
+    label: 'OpenAI',
+    prerequisites: 'Install Scram and the OpenAI Python SDK. Start Scram with an OpenAI route named chat and configure OPENAI_API_KEY locally through your secret manager.',
+    command: [
+      'from openai import OpenAI',
+      '',
+      'client = OpenAI(',
+      '    base_url="http://127.0.0.1:8080/v1",',
+      '    max_retries=0,',
+      '    default_headers={',
+      '        "X-Agent-Session": "sdk-breaker",',
+      '        "X-Agent-Node": "researcher",',
+      '        "X-Scram-Upstream": "chat",',
+      '    },',
+      ')',
+    ].join('\n'),
+    next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the SDK guide’s loopback fixture for a credential-free check.',
+    doc: 'SDK-QUICKSTART.md#point-the-clients-at-scram',
+    link: 'OpenAI SDK guide',
+  },
+  {
+    id: 'anthropic',
+    label: 'Anthropic',
+    prerequisites: 'Install Scram and the Anthropic Python SDK. Start Scram with an Anthropic route named messages and configure ANTHROPIC_API_KEY locally through your secret manager.',
+    command: [
+      'from anthropic import Anthropic',
+      '',
+      'client = Anthropic(',
+      '    base_url="http://127.0.0.1:8080",',
+      '    max_retries=0,',
+      '    default_headers={',
+      '        "X-Agent-Session": "sdk-breaker",',
+      '        "X-Agent-Node": "planner",',
+      '        "X-Scram-Upstream": "messages",',
+      '    },',
+      ')',
+    ].join('\n'),
+    next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the SDK guide’s loopback fixture for a credential-free check.',
+    doc: 'SDK-QUICKSTART.md#point-the-clients-at-scram',
+    link: 'Anthropic SDK guide',
+  },
 ];
-let tab=0,reset;
-function quickstart(i){
- $('#more').href=repository+setup[i][2];
- $('#more').textContent=i?setup[i][3]+' ↗':'';
- $('.command').classList.toggle('multi',i>=2);
- clearTimeout(reset);tab=i;select('#setup',i);
- $('code').textContent=setup[i][0];$('#note').textContent=setup[i][1];
- $('#copy').textContent='⧉';
+
+const setupTabs = setup.map((entry, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = `setup-${entry.id}`;
+  button.textContent = entry.label;
+  button.setAttribute('role', 'tab');
+  button.setAttribute('aria-controls', 'setup-panel');
+  button.addEventListener('click', () => showSetup(index));
+  $('#setup').append(button);
+  return button;
+});
+let selectedSetup = 0;
+function showSetup(index) {
+  selectedSetup = index;
+  const entry = setup[index];
+  setupTabs.forEach((button, i) => {
+    button.tabIndex = i === index ? 0 : -1;
+    button.setAttribute('aria-selected', i === index);
+  });
+  $('#setup-panel').setAttribute('aria-labelledby', setupTabs[index].id);
+  $('#prerequisites').textContent = entry.prerequisites;
+  $('#command').textContent = entry.command;
+  $('#copy-status').textContent = '';
+  $('#next').textContent = entry.next;
+  $('#more').href = `${tag}/${entry.doc}`;
+  $('#more').textContent = `${entry.link} ↗`;
+  $('#checksum').hidden = entry.id !== 'linux';
 }
-$('#source').onclick=()=>quickstart(4);
-all('#setup button').forEach((b,i)=>b.onclick=()=>quickstart(i));quickstart(0);
-$('#copy').onclick=async()=>{
- const cmd=$('code').textContent;
- try{await navigator.clipboard.writeText(cmd)}
- catch{
-  const range=document.createRange();range.selectNodeContents($('code'));
-  getSelection().removeAllRanges();getSelection().addRange(range);
-  if(!document.execCommand('copy')){$('#note').textContent='Command selected. Press Ctrl+C or ⌘C.';return}
- }
- if(cmd!==$('code').textContent)return;
- $('#copy').textContent='✓';$('#note').textContent='Copied to clipboard';
- clearTimeout(reset);reset=setTimeout(()=>quickstart(tab),1800);
-};
-const dialog=$('dialog');
-function guide(title,body){
- $('dialog h2').textContent=title;
- $('#guide').innerHTML=body;
- dialog.showModal();
+$('#setup').addEventListener('keydown', (event) => {
+  if (event.target.getAttribute('role') !== 'tab') return;
+  const count = setupTabs.length;
+  const index = {
+    ArrowLeft: (selectedSetup + count - 1) % count,
+    ArrowRight: (selectedSetup + 1) % count,
+    Home: 0,
+    End: count - 1,
+  }[event.key];
+  if (index === undefined) return;
+  event.preventDefault();
+  showSetup(index);
+  setupTabs[index].focus();
+});
+$('[data-setup="source"]').addEventListener('click', () => showSetup(1));
+showSetup(0);
+
+$('#copy').addEventListener('click', async () => {
+  const index = selectedSetup;
+  try {
+    await navigator.clipboard.writeText(setup[index].command);
+    if (index === selectedSetup) $('#copy-status').textContent = 'Copied to clipboard.';
+  } catch {
+    if (index !== selectedSetup) return;
+    const range = document.createRange();
+    range.selectNodeContents($('#command'));
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('#copy-status').textContent = 'Commands selected. Use your browser’s copy shortcut.';
+  }
+});
+
+const costForm = $('#cost-form');
+const costFields = [...costForm.querySelectorAll('input')];
+const resultFields = ['#total', '#full', '#admitted', '#avoided'].map($);
+
+// Cost is stored in whole microdollars. Rates and durations have hundredth precision.
+const moneyScale = 1000000n;
+function dollars(amount) {
+  const whole = (amount / moneyScale).toLocaleString('en-US');
+  const fraction = (amount % moneyScale).toString().padStart(6, '0');
+  return `$${whole}.${fraction.replace(/0+$/, '').padEnd(2, '0')}`;
 }
-$('#jump').onclick=()=>dialog.close();
-all('[data-doc]').forEach(b=>b.onclick=()=>guide('Quick reference','<p><b>Run a mock session</b></p><p>Once installed, run <code>scram --mock --tui</code> and press <code>q</code> to quit. The browser demo uses simulated events.</p><p><b>Connect an SDK</b></p><p>Use the address printed by Scram. Append <code>/v1</code> for OpenAI. Set <code>X-Agent-Session</code> and <code>X-Agent-Node</code> to identify each caller.</p><p><a class="under" href="'+repository+'#readme">Project README ↗</a> · <a class="under" href="'+repository+'/blob/main/SDK-QUICKSTART.md">SDK guide ↗</a></p>'));
-all('.repo').forEach(a=>a.href=repository+(a.id==='contributors'?'/graphs/contributors':''));
+
+function updateCosts() {
+  for (const input of costFields) {
+    input.setAttribute('aria-invalid', !input.validity.valid);
+    if (input.validity.valid) input.removeAttribute('aria-describedby');
+    else input.setAttribute('aria-describedby', 'cost-error');
+  }
+  const invalid = costFields.find((input) => !input.validity.valid);
+  const error = $('#cost-error');
+  if (invalid) {
+    const label = invalid.parentElement.firstChild.textContent.trim();
+    error.textContent = `${label}: enter a number from ${invalid.min} to ${invalid.max} in increments of ${invalid.step}.`;
+    resultFields.forEach((field) => { field.textContent = '—'; });
+    $('#full-bar').style.width = '0%';
+    $('#admitted-bar').style.width = '0%';
+    return;
+  }
+  error.textContent = '';
+  const [cost, rate, duration, threshold] = costFields.map((input) => input.valueAsNumber);
+  const total = BigInt(Math.round(rate * 100)) * BigInt(Math.round(duration * 100)) / 10000n;
+  const admitted = total < BigInt(threshold) ? total : BigInt(threshold);
+  const unitCost = BigInt(Math.round(cost * Number(moneyScale)));
+  const values = [total.toLocaleString('en-US'), dollars(total * unitCost), dollars(admitted * unitCost), dollars((total - admitted) * unitCost)];
+  resultFields.forEach((field, i) => { field.textContent = values[i]; });
+  $('#full-bar').style.width = total && unitCost ? '100%' : '0%';
+  $('#admitted-bar').style.width = total && unitCost ? `${Number(admitted) / Number(total) * 100}%` : '0%';
+}
+costForm.addEventListener('input', updateCosts);
+costForm.addEventListener('reset', (event) => {
+  event.preventDefault();
+  for (const input of costFields) input.value = input.defaultValue;
+  updateCosts();
+});
+costForm.addEventListener('submit', (event) => event.preventDefault());
+updateCosts();
+
+$('#methodology').addEventListener('click', () => $('#method').showModal());
+const menu = $('#menu');
+const navigation = $('#navigation');
+const smallScreen = matchMedia('(max-width: 760px)');
+function synchronizeMenu() {
+  menu.hidden = !smallScreen.matches;
+  navigation.hidden = smallScreen.matches;
+  menu.setAttribute('aria-expanded', 'false');
+}
+menu.addEventListener('click', () => {
+  navigation.hidden = !navigation.hidden;
+  menu.setAttribute('aria-expanded', String(!navigation.hidden));
+});
+navigation.addEventListener('click', (event) => {
+  if (smallScreen.matches && event.target.closest('a')) synchronizeMenu();
+});
+$('.site-header').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && smallScreen.matches && !navigation.hidden) {
+    synchronizeMenu();
+    menu.focus();
+  }
+});
+smallScreen.addEventListener('change', synchronizeMenu);
+synchronizeMenu();
+
+const ollamaPanel = $('.verification');
+new IntersectionObserver(([entry], observer) => {
+  if (entry.isIntersecting) {
+    ollamaPanel.classList.add('seen');
+    observer.disconnect();
+  }
+}, { threshold: 0.25 }).observe(ollamaPanel);

@@ -1,3 +1,5 @@
+import { canTrack, track, trackOnce } from './assets/js/analytics.js';
+
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,6 +63,15 @@ let nextStep = 0;
 let timer = null;
 let paused = false;
 let hasStarted = false;
+let trackedRun = null;
+const scenarioNames = ['tool_loop', 'node_budget', 'context_size'];
+
+function completeRun() {
+  if (trackedRun && nextStep === scenarios[selectedScenario].steps.length) {
+    track('demo_completed', trackedRun);
+    trackedRun = null;
+  }
+}
 
 function displayAgent(index, [tone, label, progress]) {
   rows[index].dataset.state = tone;
@@ -104,6 +115,7 @@ function schedule() {
 
 function advance() {
   drawStep(scenarios[selectedScenario].steps[nextStep++]);
+  completeRun();
   schedule();
 }
 
@@ -111,15 +123,18 @@ function finishImmediately() {
   clearTimeout(timer);
   const steps = scenarios[selectedScenario].steps;
   while (nextStep < steps.length) drawStep(steps[nextStep++]);
+  completeRun();
   $('#announcement').textContent = steps.at(-1)[3];
   updatePlayback();
 }
 
-function setScenario(index, play) {
+function setScenario(index, play, interaction) {
   clearTimeout(timer);
   selectedScenario = index;
   hasStarted = play;
   nextStep = 0;
+  const run = { scenario_name: scenarioNames[index], interaction_type: interaction };
+  trackedRun = play && track('demo_started', run) ? run : null;
   paused = false;
   log.replaceChildren();
   $('#announcement').textContent = '';
@@ -153,13 +168,20 @@ document.addEventListener('visibilitychange', schedule);
 reducedMotion.addEventListener('change', () => {
   if (hasStarted && reducedMotion.matches && !pause.disabled) finishImmediately();
 });
-scenarioButtons.forEach((button, i) => button.addEventListener('click', () => setScenario(i, true)));
-$('#replay').addEventListener('click', () => setScenario(selectedScenario, true));
+scenarioButtons.forEach((button, i) => button.addEventListener('click', () => {
+  track('demo_scenario_selected', { scenario_name: scenarioNames[i] });
+  setScenario(i, true, 'scenario');
+}));
+$('#replay').addEventListener('click', () => {
+  track('demo_replayed', { scenario_name: scenarioNames[selectedScenario] });
+  setScenario(selectedScenario, true, 'replay');
+});
 machine.addEventListener('click', () => {
   $('#demo').scrollIntoView({ block: 'nearest' });
-  setScenario(selectedScenario, true);
+  track('breaker_interacted', { scenario_name: scenarioNames[selectedScenario] });
+  setScenario(selectedScenario, true, 'breaker');
 });
-$('#run').addEventListener('click', () => setScenario(selectedScenario, true));
+$('#run').addEventListener('click', () => setScenario(selectedScenario, true, 'run'));
 pause.addEventListener('click', () => {
   paused = !paused;
   schedule();
@@ -277,14 +299,18 @@ const setupTabs = setup.map((entry, index) => {
   button.textContent = entry.label;
   button.setAttribute('role', 'tab');
   button.setAttribute('aria-controls', 'setup-panel');
-  button.addEventListener('click', () => showSetup(index));
+  button.addEventListener('click', () => showSetup(index, true));
   $('#setup').append(button);
   return button;
 });
 let selectedSetup = 0;
-function showSetup(index) {
+function showSetup(index, deliberate = false) {
   selectedSetup = index;
   const entry = setup[index];
+  if (deliberate) track('quickstart_tab_selected', {
+    command_type: entry.id,
+    operating_system_selection: { linux: 'linux_x86_64', source: 'source' }[entry.id],
+  });
   setupTabs.forEach((button, i) => {
     button.tabIndex = i === index ? 0 : -1;
     button.setAttribute('aria-selected', i === index);
@@ -297,6 +323,7 @@ function showSetup(index) {
   $('#more').href = `${tag}/${entry.doc}`;
   $('#more').textContent = `${entry.link} ↗`;
   $('#checksum').hidden = entry.id !== 'linux';
+  $('#source-downloads').hidden = entry.id !== 'source';
 }
 $('#setup').addEventListener('keydown', (event) => {
   if (event.target.getAttribute('role') !== 'tab') return;
@@ -309,16 +336,30 @@ $('#setup').addEventListener('keydown', (event) => {
   }[event.key];
   if (index === undefined) return;
   event.preventDefault();
-  showSetup(index);
+  showSetup(index, true);
   setupTabs[index].focus();
 });
-$('[data-setup="source"]').addEventListener('click', () => showSetup(1));
+$('[data-setup="source"]').addEventListener('click', () => showSetup(1, true));
 showSetup(0);
+
+$('#more').addEventListener('click', () => {
+  const kind = setup[selectedSetup].id;
+  const event = { ollama: 'ollama_guide_clicked', openai: 'openai_guide_clicked', anthropic: 'anthropic_guide_clicked' }[kind];
+  if (event) track(event, { button_location: 'quickstart', integration_type: kind });
+  else track('installation_guide_clicked', { button_location: 'quickstart', command_type: kind });
+});
 
 $('#copy').addEventListener('click', async () => {
   const index = selectedSetup;
+  const consented = canTrack();
   try {
     await navigator.clipboard.writeText(setup[index].command);
+    if (consented) {
+      const kind = setup[index].id;
+      if (kind === 'linux' || kind === 'source') track('install_command_copied', { command_type: kind, release_version: 'v0.1.2' });
+      else if (kind === 'mock') track('mock_command_copied', { command_type: kind });
+      else track('integration_command_copied', { command_type: kind, integration_type: kind });
+    }
     if (index === selectedSetup) $('#copy-status').textContent = 'Copied to clipboard.';
   } catch {
     if (index !== selectedSetup) return;
@@ -369,9 +410,15 @@ function updateCosts() {
   $('#full-bar').style.width = total && unitCost ? '100%' : '0%';
   $('#admitted-bar').style.width = total && unitCost ? `${Number(admitted) / Number(total) * 100}%` : '0%';
 }
-costForm.addEventListener('input', updateCosts);
+costForm.addEventListener('input', () => {
+  updateCosts();
+  if (costFields.every((input) => input.validity.valid)) {
+    trackOnce('calculator-used', 'calculator_used', { section_name: 'calculator' });
+  }
+});
 costForm.addEventListener('reset', (event) => {
   event.preventDefault();
+  track('calculator_reset', { section_name: 'calculator' });
   for (const input of costFields) input.value = input.defaultValue;
   updateCosts();
 });

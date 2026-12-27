@@ -2,3 +2,9 @@
 node_modules/
 /dist/
 /.wrangler/
+/dist-review/
+/.netlify/
+._*
+/review/
+/OWNER-SETUP.md
+*.zip

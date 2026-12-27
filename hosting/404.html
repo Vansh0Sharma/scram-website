@@ -3,19 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#090B0D">
   <title>Page not found — Scram</title>
+  <meta name="description" content="Return to Scram’s homepage, quickstart, or documentation.">
+
+
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Page not found — Scram">
+  <meta property="og:description" content="Return to Scram’s homepage, quickstart, or documentation.">
+  <meta property="og:url" content="https://getscram.netlify.app/404">
+  <meta property="og:image" content="https://getscram.netlify.app/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Orange Scram circuit breaker beside the text Your AI agents need a circuit breaker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Page not found — Scram">
+  <meta name="twitter:description" content="Return to Scram’s homepage, quickstart, or documentation.">
+  <meta name="twitter:image" content="https://getscram.netlify.app/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Orange Scram circuit breaker beside the text Your AI agents need a circuit breaker">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/assets/js/consent.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="/">SCRAM</a>
-  </header>
-  <main class="evidence">
-    <h1>Page not found</h1>
-    <div class="actions"><a class="primary" href="/">Back to Scram →</a></div>
-  </main>
+<body data-page="error_page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">SCRAM</a>
+  <nav aria-label="Main navigation">
+    <a data-event="how_it_works_clicked" data-location="header" href="/#how">How it works</a>
+    <a data-event="calculator_opened" data-location="header" href="/#calculator">Calculator</a>
+    <a data-event="get_started_clicked" data-location="header" href="/#start">Quickstart</a>
+    <a data-event="docs_opened" data-location="header" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md">Docs ↗</a>
+    <a data-event="github_clicked" data-location="header" href="https://github.com/Vansh0Sharma/scram">GitHub ↗</a>
+  </nav>
+</header>
+<main id="main" class="evidence">
+  <p class="eyebrow">HTTP 404</p>
+  <h1>This request went nowhere.</h1>
+  <p>We couldn’t find that page. Let’s get you back to Scram.</p>
+  <div class="actions"><a class="primary" href="/">Back to Scram</a>
+  <a class="control" href="/#start" data-event="get_started_clicked" data-location="error_page">Get started</a>
+  <a class="control" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md" data-event="docs_opened" data-location="error_page">Documentation ↗</a>
+  <a class="control" href="https://github.com/Vansh0Sharma/scram" data-event="github_clicked" data-location="error_page">GitHub ↗</a>
+  <a class="control" href="/contact" data-event="contact_clicked" data-location="error_page">Report a broken link</a></div>
+</main>
+<footer>
+  <a class="brand" href="/">SCRAM</a>
+  <nav aria-label="Footer">
+    <a href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2" data-event="release_clicked" data-location="footer" data-version="v0.1.2">Release</a>
+    <a href="/contact" data-event="contact_clicked" data-location="footer">Contact</a>
+    <a href="/#privacy">Privacy</a>
+    <button type="button" data-preferences>Analytics preferences</button>
+    <a href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/LICENSE">MIT License</a>
+  </nav>
+</footer>
 </body>
 </html>

@@ -4,20 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090B0D">
-  <meta name="description" content="Reproduce Scram v0.1.2 measured-stop node-budget verification with a local Ollama model.">
-  <title>Scram v0.1.2 — Local Ollama verification</title>
-  <link rel="canonical" href="https://vansh0sharma.github.io/scram-website/docs/ollama-verification.html">
-  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../style.css">
+  <title>Local Ollama verification — Scram</title>
+  <meta name="description" content="Reproduce Scram’s local Ollama budget-stop verification and review the observed results.">
+
+
+  <link rel="canonical" href="https://getscram.netlify.app/docs/ollama-verification">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Local Ollama verification — Scram">
+  <meta property="og:description" content="Reproduce Scram’s local Ollama budget-stop verification and review the observed results.">
+  <meta property="og:url" content="https://getscram.netlify.app/docs/ollama-verification">
+  <meta property="og:image" content="https://getscram.netlify.app/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Orange Scram circuit breaker beside the text Your AI agents need a circuit breaker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Local Ollama verification — Scram">
+  <meta name="twitter:description" content="Reproduce Scram’s local Ollama budget-stop verification and review the observed results.">
+  <meta name="twitter:image" content="https://getscram.netlify.app/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Orange Scram circuit breaker beside the text Your AI agents need a circuit breaker">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/assets/js/consent.js"></script>
 </head>
-<body id="top">
+<body data-page="documentation">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-  <a class="brand" href="../">SCRAM</a>
-  <nav aria-label="Verification report"><a href="../#ollama">Back to homepage ↗</a></nav>
+  <a class="brand" href="/">SCRAM</a>
+  <nav aria-label="Main navigation">
+    <a data-event="how_it_works_clicked" data-location="header" href="/#how">How it works</a>
+    <a data-event="calculator_opened" data-location="header" href="/#calculator">Calculator</a>
+    <a data-event="get_started_clicked" data-location="header" href="/#start">Quickstart</a>
+    <a data-event="docs_opened" data-location="header" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md">Docs ↗</a>
+    <a data-event="github_clicked" data-location="header" href="https://github.com/Vansh0Sharma/scram">GitHub ↗</a>
+  </nav>
 </header>
 <main id="main" class="evidence">
-  <article>
+<article>
     <p class="eyebrow">ENGINEERING VERIFICATION · SIMULATED PRICING</p>
     <h1>Local Ollama verification</h1>
     <p>One sequential run used the tagged Scram v0.1.2 source build on macOS 26.7.3 arm64 and Ollama 0.40.21 with <code>qwen3:4b</code>. Scram applied the <code>gpt-4.1-mini-2025-04-14</code> pricing profile to estimate a simulated USD cost for Ollama usage. The per-node allowance was $0.000001.</p>
@@ -76,5 +98,15 @@ scram report --db verify.db --session ollama-node-cap --format json</code></pre>
     </section>
   </article>
 </main>
+<footer>
+  <a class="brand" href="/">SCRAM</a>
+  <nav aria-label="Footer">
+    <a href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2" data-event="release_clicked" data-location="footer" data-version="v0.1.2">Release</a>
+    <a href="/contact" data-event="contact_clicked" data-location="footer">Contact</a>
+    <a href="/#privacy">Privacy</a>
+    <button type="button" data-preferences>Analytics preferences</button>
+    <a href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/LICENSE">MIT License</a>
+  </nav>
+</footer>
 </body>
 </html>

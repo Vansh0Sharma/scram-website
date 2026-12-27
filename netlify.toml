@@ -1,0 +1,6 @@
+[build]
+  command = "bash scripts/build.sh"
+  publish = "dist"
+
+[build.environment]
+  SCRAM_APPROVED_LEGAL_DIR = "legal"

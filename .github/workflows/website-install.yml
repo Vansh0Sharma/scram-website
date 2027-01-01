@@ -34,7 +34,7 @@ jobs:
 
           # Read the deployed guide instead of checking out either repository.
           for attempt in {1..36}; do
-            if curl -qfsS --max-time 10 "$site/docs" -o guide.html &&
+            if curl -qfsS --max-time 10 "$site/docs/" -o guide.html &&
                grep -q 'id="linux-install-command"' guide.html &&
                test "$(curl -qfsSI --max-time 10 -o /dev/null -w '%{http_code}' "$site/downloads/v0.1.2/$bundle")" = 200; then
               break

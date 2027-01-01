@@ -196,7 +196,7 @@ const setup = [
     prerequisites: 'v0.1.2 preview · x86_64 Linux with glibc, curl, tar, sha256sum and install. Tested on Debian 12.15 with glibc 2.36.',
     command: linuxInstallCommand,
     next: 'The checksum is verified before extraction. Open the Mock demo tab to run Scram offline.',
-    doc: '/docs#install',
+    doc: '/docs/#install',
     link: 'Linux installation guide',
   },
   {
@@ -205,7 +205,7 @@ const setup = [
     prerequisites: 'Install Scram and make it available on PATH. The mock works offline without API credentials or model files.',
     command: 'scram --mock --tui',
     next: 'Watch turn 4 settle and trip the circuit, then watch the planner’s next request get blocked. Press q to quit.',
-    doc: '/docs#quickstart',
+    doc: '/docs/#quickstart',
     link: 'Mock demo guide',
   },
   {
@@ -218,7 +218,7 @@ const setup = [
       'scram serve --routes routes.toml --db local.db --headless',
     ].join('\n'),
     next: 'Send the guide’s sample request to the loopback proxy. Its pricing profile simulates spending on the local model.',
-    doc: '/docs#ollama',
+    doc: '/docs/#ollama',
     link: 'Ollama setup guide',
   },
   {
@@ -239,7 +239,7 @@ const setup = [
       ')',
     ].join('\n'),
     next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the offline mock for a credential-free check.',
-    doc: '/docs#routes',
+    doc: '/docs/#routes',
     link: 'OpenAI SDK guide',
   },
   {
@@ -260,7 +260,7 @@ const setup = [
       ')',
     ].join('\n'),
     next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the offline mock for a credential-free check.',
-    doc: '/docs#routes',
+    doc: '/docs/#routes',
     link: 'Anthropic SDK guide',
   },
 ];

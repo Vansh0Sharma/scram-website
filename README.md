@@ -1,6 +1,6 @@
 # Scram website
 
-Static website for [Scram](https://getscram.netlify.app/docs), built for the existing [Netlify site](https://getscram.netlify.app/). The demos and calculator run in the browser.
+Static website for [Scram](https://getscram.netlify.app/docs/), built for the existing [Netlify site](https://getscram.netlify.app/). The demos and calculator run in the browser.
 
 ## Build locally
 

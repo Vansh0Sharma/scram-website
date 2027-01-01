@@ -188,43 +188,16 @@ pause.addEventListener('click', () => {
 });
 setScenario(0, false);
 
-const repo = 'https://github.com/Vansh0Sharma/scram';
-const tag = `${repo}/blob/v0.1.2`;
-const archive = 'https://github.com/Vansh0Sharma/scram/releases/download/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz';
-const checksum = $('#checksum').href;
+const linuxInstallCommand = $('#command').textContent;
 const setup = [
   {
     id: 'linux',
     label: 'Linux x86_64',
     prerequisites: 'v0.1.2 preview · x86_64 Linux with glibc, curl, tar, sha256sum and install. Tested on Debian 12.15 with glibc 2.36.',
-    command: [
-      `curl -fLO ${archive} &&`,
-      `  curl -fLO ${checksum} &&`,
-      '  sha256sum -c scram-0.1.2-linux-x86_64.tar.gz.sha256 &&',
-      '  tar -xzf scram-0.1.2-linux-x86_64.tar.gz &&',
-      '  install -Dm755 scram-0.1.2-linux-x86_64/scram "$HOME/.local/bin/scram" &&',
-      '  export PATH="$HOME/.local/bin:$PATH" &&',
-      '  scram --version &&',
-      '  scram --mock --tui',
-    ].join('\n'),
-    next: 'Run in a fresh directory. The archive is checked before extraction. Press q to exit the offline demo.',
-    doc: 'README.md#quick-install-for-linux-x86_64',
+    command: linuxInstallCommand,
+    next: 'The checksum is verified before extraction. Open the Mock demo tab to run Scram offline.',
+    doc: '/docs/#install',
     link: 'Linux installation guide',
-  },
-  {
-    id: 'source',
-    label: 'Build from source',
-    prerequisites: 'Install Git, Rust, Cargo and a system linker. This checkout builds the tagged v0.1.2 preview.',
-    command: [
-      `git clone --branch v0.1.2 --depth 1 ${repo}.git &&`,
-      '  cd scram &&',
-      '  cargo install --path . --root "$HOME/.local" --locked &&',
-      '  export PATH="$HOME/.local/bin:$PATH" &&',
-      '  scram --version',
-    ].join('\n'),
-    next: 'Switch to Mock demo for an offline run. The guide also covers installation from the checksummed source archive.',
-    doc: 'README.md#install-from-source-on-macos-and-other-platforms',
-    link: 'Source installation guide',
   },
   {
     id: 'mock',
@@ -232,20 +205,20 @@ const setup = [
     prerequisites: 'Install Scram and make it available on PATH. The mock works offline without API credentials or model files.',
     command: 'scram --mock --tui',
     next: 'Watch turn 4 settle and trip the circuit, then watch the planner’s next request get blocked. Press q to quit.',
-    doc: 'README.md#try-without-an-api-key',
+    doc: '/docs/#quickstart',
     link: 'Mock demo guide',
   },
   {
     id: 'ollama',
     label: 'Ollama',
-    prerequisites: 'Install Scram, start Ollama on loopback, and have qwen3:4b installed. The tagged SDK walkthrough uses Python 3.',
+    prerequisites: 'Install Scram, start Ollama on loopback, and have qwen3:4b installed. The setup guide includes a curl example.',
     command: [
       'ollama list',
       '# Create routes.toml from the Ollama setup guide linked below.',
       'scram serve --routes routes.toml --db local.db --headless',
     ].join('\n'),
     next: 'Send the guide’s sample request to the loopback proxy. Its pricing profile simulates spending on the local model.',
-    doc: 'README.md#connect-a-local-ollama-model',
+    doc: '/docs/#ollama',
     link: 'Ollama setup guide',
   },
   {
@@ -265,8 +238,8 @@ const setup = [
       '    },',
       ')',
     ].join('\n'),
-    next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the SDK guide’s loopback fixture for a credential-free check.',
-    doc: 'SDK-QUICKSTART.md#point-the-clients-at-scram',
+    next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the offline mock for a credential-free check.',
+    doc: '/docs/#routes',
     link: 'OpenAI SDK guide',
   },
   {
@@ -286,8 +259,8 @@ const setup = [
       '    },',
       ')',
     ].join('\n'),
-    next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the SDK guide’s loopback fixture for a credential-free check.',
-    doc: 'SDK-QUICKSTART.md#point-the-clients-at-scram',
+    next: 'Use a model allowed by your route. Remote model requests can incur charges. Use the offline mock for a credential-free check.',
+    doc: '/docs/#routes',
     link: 'Anthropic SDK guide',
   },
 ];
@@ -309,7 +282,7 @@ function showSetup(index, deliberate = false) {
   const entry = setup[index];
   if (deliberate) track('quickstart_tab_selected', {
     command_type: entry.id,
-    operating_system_selection: { linux: 'linux_x86_64', source: 'source' }[entry.id],
+    operating_system_selection: entry.id === 'linux' ? 'linux_x86_64' : undefined,
   });
   setupTabs.forEach((button, i) => {
     button.tabIndex = i === index ? 0 : -1;
@@ -320,10 +293,9 @@ function showSetup(index, deliberate = false) {
   $('#command').textContent = entry.command;
   $('#copy-status').textContent = '';
   $('#next').textContent = entry.next;
-  $('#more').href = `${tag}/${entry.doc}`;
+  $('#more').href = entry.doc;
   $('#more').textContent = `${entry.link} ↗`;
   $('#checksum').hidden = entry.id !== 'linux';
-  $('#source-downloads').hidden = entry.id !== 'source';
 }
 $('#setup').addEventListener('keydown', (event) => {
   if (event.target.getAttribute('role') !== 'tab') return;
@@ -339,7 +311,6 @@ $('#setup').addEventListener('keydown', (event) => {
   showSetup(index, true);
   setupTabs[index].focus();
 });
-$('[data-setup="source"]').addEventListener('click', () => showSetup(1, true));
 showSetup(0);
 
 $('#more').addEventListener('click', () => {
@@ -356,7 +327,7 @@ $('#copy').addEventListener('click', async () => {
     await navigator.clipboard.writeText(setup[index].command);
     if (consented) {
       const kind = setup[index].id;
-      if (kind === 'linux' || kind === 'source') track('install_command_copied', { command_type: kind, release_version: 'v0.1.2' });
+      if (kind === 'linux') track('install_command_copied', { command_type: kind, release_version: 'v0.1.2' });
       else if (kind === 'mock') track('mock_command_copied', { command_type: kind });
       else track('integration_command_copied', { command_type: kind, integration_type: kind });
     }

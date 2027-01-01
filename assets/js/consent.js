@@ -123,7 +123,7 @@ feedback?.addEventListener('click', (event) => {
   if (!control || control.disabled || !Object.hasOwn(outcomes, category)) return;
   const status = feedback.querySelector('[role="status"]');
   if (!track(outcomes[category], { feedback_category: category })) {
-    status.textContent = 'Website feedback is unavailable without active analytics. You can still share feedback on GitHub.';
+    status.textContent = 'Website feedback is unavailable without active analytics. You can still email feedback.';
     return;
   }
   control.disabled = true;

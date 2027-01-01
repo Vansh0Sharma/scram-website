@@ -14,6 +14,8 @@ const denied = Object.freeze({
 const pages = {
   home: ['/', 'Scram'],
   documentation: ['/docs/ollama-verification', 'Local Ollama verification'],
+  guide: ['/docs', 'Scram documentation'],
+  release: ['/releases/v0.1.2', 'Scram v0.1.2 Linux preview'],
   contact: ['/contact', 'Contact Scram'],
   privacy: ['/privacy', 'Scram privacy'],
   terms: ['/terms', 'Scram website terms'],
@@ -24,7 +26,8 @@ const pages = {
 const anchors = new Set([
   '', '#top', '#main', '#demo', '#problem', '#how', '#features', '#ollama',
   '#calculator', '#start', '#quickstart', '#how-it-works', '#feedback', '#privacy', '#faq',
-  '#cloud', '#community', '#support',
+  '#cloud', '#community', '#support', '#install', '#routes', '#providers', '#budgets',
+  '#pricing', '#loops', '#reporting', '#license',
 ]);
 const diagnosed404s = new Map([
   ['/this', 'unknown_page'],
@@ -156,7 +159,8 @@ function start() {
     if (!safeLocation()) disableTag();
     if (window[disabledKey] || preference() !== 'accepted') return;
     ready = true;
-    trackOnce('page-view', 'page_view', { page_category: page });
+    const pageCategory = page === 'guide' || page === 'release' ? 'documentation' : page;
+    trackOnce('page-view', 'page_view', { page_category: pageCategory });
     if (page === 'error_page') {
       trackOnce('missing', 'page_not_found', { page_category: diagnosed404s.get(location.pathname) });
     }

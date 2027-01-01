@@ -1,3 +1,6 @@
 /contact-us                    /contact                         301
 /contact                       /contact.html                    200
 /docs/ollama-verification      /docs/ollama-verification.html   200
+/docs                          /docs/index.html                  200
+/releases                      /releases/v0.1.2                 302
+/releases/v0.1.2               /releases/v0.1.2.html            200

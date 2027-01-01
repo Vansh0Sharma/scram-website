@@ -1,0 +1,98 @@
+name: Verify public website installation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/index.html'
+      - 'downloads/**'
+      - '.github/workflows/website-install.yml'
+
+permissions: {}
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install and run the live Linux release anonymously
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(id -u)" -ne 0
+          . /etc/os-release
+          printf '%s · %s · %s\n' "$PRETTY_NAME" "$(uname -m)" "$(getconf GNU_LIBC_VERSION)"
+          site=https://getscram.netlify.app
+          bundle=scram-0.1.2-linux-x86_64.tar.gz
+          digest=a66dea1ed8568e963cf8e19cb9a825fa407401fa3b62122563c5222aadc8f1ef
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          cd "$scratch"
+          mkdir -m 700 home
+
+          # Read the deployed guide instead of checking out either repository.
+          for attempt in {1..36}; do
+            if curl -qfsS --max-time 10 "$site/docs/" -o guide.html &&
+               grep -q 'id="linux-install-command"' guide.html &&
+               test "$(curl -qfsSI --max-time 10 -o /dev/null -w '%{http_code}' "$site/downloads/v0.1.2/$bundle")" = 200; then
+              break
+            fi
+            test "$attempt" -lt 36 || { echo 'Waiting for the Netlify deploy timed out'; exit 1; }
+            sleep 8
+          done
+
+          # Check both URLs directly. Curl does not follow redirects here.
+          for asset in "$bundle" "$bundle.sha256"; do
+            test "$(curl -qfsSI -o /dev/null -w '%{http_code}' "$site/downloads/v0.1.2/$asset")" = 200
+            printf 'HTTP 200: %s/downloads/v0.1.2/%s\n' "$site" "$asset"
+          done
+          curl -qfsS "$site/downloads/v0.1.2/$bundle.sha256" -o published.sha256
+          printf '%s  %s\n' "$digest" "$bundle" | cmp - published.sha256
+          curl -qfsS "$site/releases/v0.1.2" | grep 'id="main"' >/dev/null
+          curl -qfsS "$site/contact" | grep 'mailto:openrustdev@gmail.com' >/dev/null
+
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          class Commands(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.blocks = {}
+                  self.current = None
+              def handle_starttag(self, tag, attributes):
+                  if tag == 'code':
+                      self.current = dict(attributes).get('id')
+                      if self.current:
+                          self.blocks[self.current] = ''
+              def handle_endtag(self, tag):
+                  if tag == 'code':
+                      self.current = None
+              def handle_data(self, data):
+                  if self.current:
+                      self.blocks[self.current] += data
+
+          parser = Commands()
+          parser.feed(Path('guide.html').read_text())
+          for label, output in [('linux-install-command', 'install.sh'), ('offline-quickstart-command', 'quickstart.sh')]:
+              command = parser.blocks[label]
+              urls = re.findall(r'https?://[^\s]+', command)
+              prefix = 'https://getscram.netlify.app/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz'
+              assert urls == ([prefix, prefix + '.sha256'] if output == 'install.sh' else [])
+              assert not re.search(r'\b(?:cargo|rustc|sudo|git)\b', command)
+              Path(output).write_text(command + '\n')
+          PY
+
+          env -i HOME="$scratch/home" PATH=/usr/bin:/bin LC_ALL=C bash -Ee -o pipefail install.sh | tee install.log
+          grep -Fx 'scram 0.1.2' install.log
+          grep -Fx "$bundle: OK" install.log
+          test -x "$scratch/home/.local/bin/scram"
+
+          {
+            cat quickstart.sh
+            printf '%s\n' 'test -s demo.db && test -s report.md && test -s report.json' 'python3 -m json.tool report.json >/dev/null'
+          } | env -i HOME="$scratch/home" PATH="$scratch/home/.local/bin:/usr/bin:/bin" LC_ALL=C bash -Ee -o pipefail
+          printf '%s\n' 'PASS: site-only download, checksum, non-root install, version, credential-free mock, inspect, Markdown report and JSON report'

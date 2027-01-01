@@ -10,7 +10,7 @@ The site uses Netlify Free. Netlify processes request information such as IP add
 
 ## Optional Google Analytics 4
 
-When website analytics is available, the Google tag loads and sends data only after you choose **Accept analytics**. Scram uses standard Google Analytics 4 to understand how people find the site and use its guides and features. It measures eligible page visits, selected interactions, and voluntary feedback choices. Analytics can receive sanitized page locations and referrers, approved campaign categories, and browser and device information. Scram excludes arbitrary query parameters, calculator inputs, clipboard contents, and GitHub issue drafts from its analytics events.
+When website analytics is available, the Google tag loads and sends data only after you choose **Accept analytics**. Scram uses standard Google Analytics 4 to understand how people find the site and use its guides and features. It measures eligible page visits, selected interactions, and voluntary feedback choices. Analytics can receive sanitized page locations and referrers, approved campaign categories, and browser and device information. Scram excludes arbitrary query parameters, calculator inputs, clipboard contents, and feedback messages from its analytics events.
 
 Google Analytics can set analytics cookies such as `_ga` and `_ga_CH22YPTSZ3` after acceptance to distinguish browsers and sessions. Scram stores your analytics choice in your browser’s local storage. The selected GA4 event-level retention setting is two months. Google’s aggregate reports and other Google or Netlify data are subject to their own retention rules.
 
@@ -24,4 +24,4 @@ The Rust executable contains no website analytics. Scram can record telemetry lo
 
 ## Contact
 
-Email [openrustdev@gmail.com](mailto:openrustdev@gmail.com) for privacy questions. GitHub issues and feature requests are public. Keep credentials and other private information out of public posts.
+Email [openrustdev@gmail.com](mailto:openrustdev@gmail.com) for privacy questions. Remove credentials and other private information from reports you share.

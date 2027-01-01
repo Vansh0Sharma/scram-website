@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090B0D">
+  <title>Documentation — Scram</title>
+  <meta name="description" content="Install Scram v0.1.2 on Linux x86_64, run the offline mock, or configure OpenAI, Anthropic, and Ollama.">
+
+
+  <link rel="canonical" href="https://getscram.netlify.app/docs/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Documentation — Scram">
+  <meta property="og:description" content="Install Scram v0.1.2 on Linux x86_64, run the offline mock, or configure OpenAI, Anthropic, and Ollama.">
+  <meta property="og:url" content="https://getscram.netlify.app/docs/">
+  <meta property="og:image" content="https://getscram.netlify.app/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Orange Scram circuit breaker beside the text Your AI agents need a circuit breaker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Documentation — Scram">
+  <meta name="twitter:description" content="Install Scram v0.1.2 on Linux x86_64, run the offline mock, or configure OpenAI, Anthropic, and Ollama.">
+  <meta name="twitter:image" content="https://getscram.netlify.app/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Orange Scram circuit breaker beside the text Your AI agents need a circuit breaker">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/assets/js/consent.js"></script>
+</head>
+<body data-page="guide">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/">SCRAM</a>
+  <nav aria-label="Main navigation">
+    <a data-event="how_it_works_clicked" data-location="header" href="/#how">How it works</a>
+    <a data-event="calculator_opened" data-location="header" href="/#calculator">Calculator</a>
+    <a data-event="get_started_clicked" data-location="header" href="/#start">Quickstart</a>
+    <a data-event="docs_opened" data-location="header" href="/docs/">Docs ↗</a>
+    <a data-event="contact_clicked" data-location="header" href="/contact">Support</a>
+  </nav>
+</header>
+<main id="main" class="evidence">
+  <p class="eyebrow">DOCUMENTATION · V0.1.2</p>
+  <h1>Scram documentation</h1>
+  <p>Scram is a free, local-first developer tool for inspecting AI agent requests, breaking exact tool loops, and applying measured-stop budgets. The available binary is the Linux x86_64 glibc preview.</p>
+  <nav aria-label="On this page">
+    <a class="under" href="#install">Install</a><a class="under" href="#quickstart">Quickstart</a>
+    <a class="under" href="#providers">APIs</a><a class="under" href="#routes">Routes and SDKs</a>
+    <a class="under" href="#ollama">Ollama</a><a class="under" href="#budgets">Budgets</a>
+    <a class="under" href="#pricing">Pricing</a><a class="under" href="#loops">Loop detection</a>
+    <a class="under" href="#reporting">Reporting</a><a class="under" href="#privacy">Local data</a>
+  </nav>
+
+  <section id="install"><h2>Install on Linux x86_64</h2>
+    <p>Use Linux x86_64 with glibc and curl, GNU coreutils, tar and gzip. The published binary was built and tested on Debian 12.15 with glibc 2.36. There is no published macOS, Windows, Linux ARM64 or musl binary for this release.</p>
+    <div class="actions">
+      <a class="primary" href="/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz" data-event="linux_download_clicked" data-location="documentation" data-version="v0.1.2" data-download="linux_x86_64">Download Linux x86_64 ↓</a>
+      <a class="control" href="/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz.sha256" data-event="checksum_download_clicked" data-location="documentation" data-version="v0.1.2" data-download="linux_checksum">SHA-256 checksum</a>
+    </div>
+    <p>Run this block in a shell. It uses a fresh directory, verifies the archive before extraction, and installs to your user’s <code>~/.local/bin</code>.</p>
+    <pre class="panel"><code id="linux-install-command">work=$(mktemp -d) &amp;&amp;
+  cd "$work" &amp;&amp;
+  curl -fO https://getscram.netlify.app/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz &amp;&amp;
+  curl -fO https://getscram.netlify.app/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz.sha256 &amp;&amp;
+  sha256sum -c scram-0.1.2-linux-x86_64.tar.gz.sha256 &amp;&amp;
+  tar -xzf scram-0.1.2-linux-x86_64.tar.gz &amp;&amp;
+  install -Dm755 scram-0.1.2-linux-x86_64/scram "$HOME/.local/bin/scram" &amp;&amp;
+  export PATH="$HOME/.local/bin:$PATH" &amp;&amp;
+  scram --version</code></pre>
+    <p>Add <code>export PATH="$HOME/.local/bin:$PATH"</code> to your shell profile for new terminals. The archive also includes its MIT license, a routes example and the original install notes.</p>
+    <h3>Upgrade or uninstall</h3>
+    <p>Quit Scram, then use the versioned links in <a class="under" href="/releases/v0.1.2">the release notes</a> and repeat the checksum-first install for the chosen version in a fresh directory. The install replaces the executable in <code>~/.local/bin</code>. Routing files and SQLite databases remain where you created them. To uninstall the binary, run <code>rm "$HOME/.local/bin/scram"</code>.</p>
+  </section>
+  <section id="quickstart"><h2>Run the offline quickstart</h2>
+    <p>Start a headless demo and inspect its session. This uses a deterministic mock and requires no model files, credentials, Python SDK or network request.</p>
+    <pre class="panel"><code id="offline-quickstart-command">demo_dir=$(mktemp -d) &amp;&amp;
+  cd "$demo_dir" &amp;&amp;
+  scram --mock --headless --db demo.db --session demo &amp;&amp;
+  scram inspect --db demo.db --session demo &amp;&amp;
+  scram report --db demo.db --session demo &gt; report.md &amp;&amp;
+  scram report --db demo.db --session demo --format json &gt; report.json</code></pre>
+    <p>For the terminal UI, run <code>scram --mock --tui</code> and press <kbd>q</kbd> to quit. The demo lets the triggering call finish and then refuses the next eligible request after the exact tool loop trips.</p>
+  </section>
+  <section id="providers"><h2>Supported APIs</h2>
+    <p>The proxy handles OpenAI-compatible <code>POST /v1/chat/completions</code> and Anthropic <code>POST /v1/messages</code>, including ordinary JSON, streaming SSE and tool calls. The tagged Python SDK checks used local fixtures. Live cloud provider authentication, availability and billing were outside those checks. Ollama uses its OpenAI-compatible API.</p>
+  </section>
+  <section id="routes"><h2>Routes and SDKs</h2>
+    <p>Start in a writable directory. Copy the archive’s example <code>routes.toml</code> before editing it, or create <code>routes.toml</code> using this example. Its two default routes use the matching provider dialect and preserve any base-path prefix. Scram appends <code>/v1</code> when the base path does not already end in <code>v1</code>.</p>
+    <pre class="panel"><code>[defaults]
+openai = "chat"
+anthropic = "messages"
+
+[targets.chat]
+dialect = "openai"
+base_url = "https://api.openai.com"
+
+[targets.messages]
+dialect = "anthropic"
+base_url = "https://api.anthropic.com"</code></pre>
+    <pre class="panel"><code>scram serve --headless --routes routes.toml --db proxy.db</code></pre>
+    <p>The listener defaults to <code>127.0.0.1:8080</code>. Set <code>OPENAI_API_KEY</code> and <code>ANTHROPIC_API_KEY</code> in your local client environment and install the SDK you use. Real requests can incur provider charges. Use one <code>X-Agent-Session</code> for a shared workflow, distinct <code>X-Agent-Node</code> values for individual agents and <code>X-Scram-Upstream</code> to select a target explicitly; without that header Scram uses the dialect default.</p>
+    <pre class="panel"><code>from openai import OpenAI
+from anthropic import Anthropic
+
+base = "http://127.0.0.1:8080"
+chat = OpenAI(base_url=base + "/v1", max_retries=0,
+    default_headers={"X-Agent-Session": "my-workflow",
+                     "X-Agent-Node": "researcher",
+                     "X-Scram-Upstream": "chat"})
+messages = Anthropic(base_url=base, max_retries=0,
+    default_headers={"X-Agent-Session": "my-workflow",
+                     "X-Agent-Node": "planner",
+                     "X-Scram-Upstream": "messages"})
+
+reply = chat.chat.completions.create(model="gpt-4.1-mini-2025-04-14",
+    messages=[{"role": "user", "content": "Name one planet."}])
+print(reply.choices[0].message.content)
+
+reply = messages.messages.create(model="claude-haiku-4-5-20251001",
+    max_tokens=128, messages=[{"role": "user", "content": "Name one planet."}])
+print(reply.content[0].text)</code></pre>
+    <p>The OpenAI client base URL ends in <code>/v1</code>; Anthropic appends its path to the origin. <code>max_retries=0</code> requests one attempt per application call so an HTTP 429 breaker refusal is easy to distinguish from SDK retries.</p>
+  </section>
+  <section id="ollama"><h2>Connect a local Ollama model</h2>
+    <p>Start Ollama on <code>127.0.0.1:11434</code> and confirm an already-installed <code>qwen3:4b</code> with <code>ollama list</code>. Save these settings as <code>routes.toml</code>. The second target satisfies the required Anthropic default. The pricing profile assigns simulated USD to usage while Ollama still receives <code>qwen3:4b</code>.</p>
+    <pre class="panel"><code>[defaults]
+openai = "ollama"
+anthropic = "unused"
+
+[targets.ollama]
+dialect = "openai"
+base_url = "http://127.0.0.1:11434"
+
+[targets.ollama.models."qwen3:4b"]
+pricing_profile = "gpt-4.1-mini-2025-04-14"
+
+[targets.unused]
+dialect = "anthropic"
+base_url = "http://127.0.0.1:1"</code></pre>
+    <pre class="panel"><code>scram serve --headless --routes routes.toml --db local.db</code></pre>
+    <p>In a second shell, send a local request after Scram starts listening.</p>
+    <pre class="panel"><code>curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -H 'X-Agent-Session: local-demo' \
+  -H 'X-Agent-Node: researcher' \
+  -d '{"model":"qwen3:4b","messages":[{"role":"user","content":"Name one planet. /no_think"}],"temperature":0,"max_tokens":512}'</code></pre>
+    <pre class="panel"><code>scram inspect --db local.db --session local-demo --call 1</code></pre>
+    <p><a class="under" href="/docs/ollama-verification">Read the separate Ollama verification report</a>.</p>
+  </section>
+  <section id="budgets"><h2>Measured-stop budgets and prompt limits</h2>
+    <p>Scram checks <em>settled usage</em> before dispatch. An admitted HTTP call can exceed its allowance and settle in full. When a session limit is reached, later calls from any node in that session are blocked. A node cap blocks that node; eligible siblings can continue.</p>
+    <table><thead><tr><th scope="col">Scope</th><th scope="col">Dollar flag</th><th scope="col">Token flag</th></tr></thead><tbody>
+      <tr><th scope="row">Session lifetime</th><td><code>--budget</code> (default 1.00)</td><td><code>--session-token-limit</code></td></tr>
+      <tr><th scope="row">Node lifetime</th><td><code>--node-dollar-limit</code></td><td><code>--node-token-limit</code></td></tr>
+      <tr><th scope="row">Session, rolling 60 seconds</th><td><code>--minute-dollar-limit</code></td><td><code>--minute-token-limit</code></td></tr>
+    </tbody></table>
+    <p>Omitted optional limits are unlimited; use <code>--budget unlimited</code> for token-only limits. Windows use settlement time. Existing sessions retain their original policy; choose a new session ID to change it. Limits and the last refusal are visible in <code>inspect</code>.</p>
+    <pre class="panel"><code>scram --mock --headless --node-dollar-limit 0.06</code></pre>
+    <p><code>--strict-reserve</code> demonstrates strict reservations in the mock. Strict HTTP reservation is unsupported and requests in that mode are rejected before dispatch. For a hard, separate per-request input guard use <code>--max-prompt-tokens N</code> with <code>serve</code>. Equality fits. An over-limit measured prompt gets HTTP 413 <code>prompt_limit_exceeded</code>; unmeasurable input with a cap gets HTTP 422. Prune the prompt and retry. The local count or estimate does not represent exact provider billing.</p>
+  </section>
+  <section id="pricing"><h2>Offline pricing</h2>
+    <p>Scram uses exact model IDs and dialects in its bundled December 7, 2026 pricing snapshot, or the selected target’s explicit schedule or compatible catalog profile. A missing price yields HTTP 400 <code>unpriced_model</code> before dispatch. Scram does not fetch prices.</p>
+    <pre class="panel"><code>[targets.chat.models.synthetic]
+input_usd_per_million = "0.15"
+output_usd_per_million = "0"
+cache_read_usd_per_million = "0.05"
+
+[targets.chat.models.local-test]
+pricing_profile = "gpt-4.1-mini-2025-04-14"</code></pre>
+    <p>Override rates are decimal USD per million tokens. Input and output are required; cache rates are optional and missing applicable rates stay unknown. An override replaces the full schedule. Legacy integer rates use microdollars per token. OpenAI input totals already contain cache reads; Anthropic reports cache reads and writes separately. Scram accounts for them once and saves the admission-time price. Inspect call details or export JSON for exact picodollar amounts. Some unsupported billing components remain unresolved; the local ledger may differ from the provider invoice.</p>
+  </section>
+  <section id="loops"><h2>Exact loop breaker and advisory warnings</h2>
+    <p>By default, three calls with the same tool name and matching JSON arguments in the last 32 calls for a session/node trip the session-wide breaker. The triggering call completes. Later calls from any node are refused before dispatch with HTTP 429 and <code>agent_circuit_breaker_tripped</code>.</p>
+    <ul>
+      <li><code>--warn-tool-retries</code> flags related argument edits after three qualifying failed or empty tool outcomes.</li>
+      <li><code>--warn-context-growth</code> flags two consecutive increases of at least 50% and 128 tokens each.</li>
+      <li><code>--semantic-model DIR</code> enables local similar-plan warnings using separately prepared model assets.</li>
+    </ul>
+    <p>Warnings are advisory. Normal startup and the mock need no model assets. If you choose to prepare the optional MiniLM model, use the pinned <a class="under" href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/c9745ed1d9f207416be6d2e6f8de32d1f16199bf">model revision</a>. Use these exact files and digests in a dedicated local directory, then pass that directory to <code>scram semantic-demo --semantic-model DIR</code> or <code>scram serve --semantic-model DIR</code>.</p>
+    <ul><li><code>onnx/model.onnx</code> saved as <code>model.onnx</code>: <code>6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452</code></li>
+      <li><code>tokenizer.json</code>: <code>be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037</code></li></ul>
+  </section>
+  <section id="reporting"><h2>Inspect and report a session</h2>
+    <p>Use the same database and session ID as the original run. <code>inspect</code> shows the policy, historical refusals and warnings; <code>--call ID</code> drills into usage, timing and rate metadata. Reports export a snapshot as Markdown or JSON.</p>
+    <pre class="panel"><code>scram inspect --db proxy.db --session my-workflow
+scram inspect --db proxy.db --session my-workflow --call 1
+scram report --db proxy.db --session my-workflow &gt; report.md
+scram report --db proxy.db --session my-workflow --format json &gt; report.json</code></pre>
+    <p>If a charge is unresolved and you know the actual billable amount, <code>scram resolve --db proxy.db --session my-workflow --call ID --actual-cost DOLLARS</code> records an operator resolution. It does not backfill unknown token totals. Keep your databases and any exports private.</p>
+  </section>
+  <section id="privacy"><h2>Local data and upstreams</h2>
+    <p>The executable sends no telemetry. The mock stays offline. The proxy forwards a request to the upstream you configured. SQLite stores accounting, breaker state, warning metadata and recent tool calls with argument values; keep the database private. The dashboard and reports omit raw arguments.</p>
+  </section>
+  <section id="license"><h2>MIT License</h2><pre class="panel"><code>MIT License
+
+Copyright (c) 2026 Vansh Sharma
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</code></pre></section>
+</main>
+<footer>
+  <a class="brand" href="/">SCRAM</a>
+  <nav aria-label="Footer">
+    <a href="/releases/v0.1.2" data-event="release_clicked" data-location="footer" data-version="v0.1.2">Release</a>
+    <a href="/contact" data-event="contact_clicked" data-location="footer">Contact</a>
+    <a href="/#privacy">Privacy</a>
+    <button type="button" data-preferences>Analytics preferences</button>
+    <a href="/docs/#license">MIT License</a>
+  </nav>
+</footer>
+</body>
+</html>

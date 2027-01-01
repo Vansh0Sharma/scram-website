@@ -1,6 +1,6 @@
 # Scram website measurement plan
 
-A consented website event describes a browser action, expressed intent, or a visitor's self-report. It cannot verify installation, a completed archive download, successful local execution, integration, product usage, submission of a GitHub issue, or commercial interest beyond a click.
+A consented website event describes a browser action, expressed intent, or a visitor's self-report. It cannot verify installation, a completed archive download, successful local execution, integration, product usage, sending a support message, or commercial interest beyond a click.
 
 The exact registry and finite values live in [analytics-events.js](../assets/js/analytics-events.js). All rows inherit only the approved page context and measurement routing. Example payloads list the action-specific values. The analytics module rejects unknown event names and drops unknown or invalid field values. The analytics module emits one page view and one missing-page diagnostic per eligible document lifecycle. The UI binding uses trusted fixed link attributes, one listener per input mechanism, and explicit state for counted impressions/actions. Same-user intentional repeated clicks remain eligible unless noted.
 
@@ -35,10 +35,10 @@ The exact registry and finite values live in [analytics-events.js](../assets/js/
 | calculator_opened | Explicit navigation or 75% heading visibility | `section_name=calculator` | Discovery, once per document |
 | calculator_used | First user input leaving all fields valid | `section_name=calculator` | Deliberate use, once per document |
 | calculator_reset | Activate the calculator reset | `section_name=calculator` | Deliberate action |
-| cloud_interest_clicked | Open the exploratory Cloud GitHub issue | `button_location=community` | Cloud interest / key |
+| cloud_interest_clicked | Open the exploratory Cloud email link | `button_location=community` | Cloud interest / key |
 | feature_request_clicked | Open a feature issue link | `button_location=contact_page` | External intent |
 | bug_report_clicked | Open a bug or support feedback issue | `button_location=feedback` | External intent |
-| contact_clicked | Follow a contact route or open GitHub issues from contact | `button_location=footer` | Help interest |
+| contact_clicked | Follow a contact route | `button_location=footer` | Help interest |
 | feedback_submitted | An eligible choice was queued locally | `feedback_category=installation` | Generic feedback action; exclude from outcome totals |
 | installation_confirmed | Choose Successfully ran Scram | `feedback_category=installation` | Self-reported / key |
 | integration_confirmed | Choose Connected my own AI agent | `feedback_category=integration` | Self-reported / key |

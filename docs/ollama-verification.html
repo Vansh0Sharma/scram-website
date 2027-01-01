@@ -34,8 +34,8 @@
     <a data-event="how_it_works_clicked" data-location="header" href="/#how">How it works</a>
     <a data-event="calculator_opened" data-location="header" href="/#calculator">Calculator</a>
     <a data-event="get_started_clicked" data-location="header" href="/#start">Quickstart</a>
-    <a data-event="docs_opened" data-location="header" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md">Docs ↗</a>
-    <a data-event="github_clicked" data-location="header" href="https://github.com/Vansh0Sharma/scram">GitHub ↗</a>
+    <a data-event="docs_opened" data-location="header" href="/docs">Docs ↗</a>
+    <a data-event="contact_clicked" data-location="header" href="/contact">Support</a>
   </nav>
 </header>
 <main id="main" class="evidence">
@@ -58,7 +58,7 @@
     </section>
     <section>
       <h2>Reproduce the check</h2>
-      <p>Build or install <a class="under" href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2">Scram v0.1.2</a>, put it on your PATH, and start an idle local Ollama instance on port 11434 with <code>qwen3:4b</code> already installed. Confirm the model appears in <code>ollama list</code>. In a fresh writable directory, create the route configuration and start Scram.</p>
+      <p>Install <a class="under" href="/docs#install">Scram v0.1.2</a> on Linux x86_64, put it on your PATH, and start an idle local Ollama instance on port 11434 with <code>qwen3:4b</code> already installed. Confirm the model appears in <code>ollama list</code>. In a fresh writable directory, create the route configuration and start Scram.</p>
       <pre class="command"><code>cat &gt; routes.toml &lt;&lt;'TOML'
 [defaults]
 openai = "ollama"
@@ -94,18 +94,18 @@ scram report --db verify.db --session ollama-node-cap --format json</code></pre>
     <section>
       <h2>Scope</h2>
       <p>This was one local workflow with simulated costs. Settled usage can vary with model output. With measured-stop enforcement, a request already admitted can settle above its allowance. An HTTP 200 only establishes that the planner’s next request was admitted and succeeded in this run.</p>
-      <p><a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md#connect-a-local-ollama-model">Tagged Ollama setup guide ↗</a> · <a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/tests/http.rs">HTTP node-budget test ↗</a></p>
+      <p><a class="under" href="/docs#ollama">Ollama setup guide</a></p>
     </section>
   </article>
 </main>
 <footer>
   <a class="brand" href="/">SCRAM</a>
   <nav aria-label="Footer">
-    <a href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2" data-event="release_clicked" data-location="footer" data-version="v0.1.2">Release</a>
+    <a href="/releases/v0.1.2" data-event="release_clicked" data-location="footer" data-version="v0.1.2">Release</a>
     <a href="/contact" data-event="contact_clicked" data-location="footer">Contact</a>
     <a href="/#privacy">Privacy</a>
     <button type="button" data-preferences>Analytics preferences</button>
-    <a href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/LICENSE">MIT License</a>
+    <a href="/docs#license">MIT License</a>
   </nav>
 </footer>
 </body>

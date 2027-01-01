@@ -31,14 +31,13 @@
     "@type": "SoftwareApplication",
     "name": "Scram",
     "url": "https://getscram.netlify.app/",
-    "sameAs": "https://github.com/Vansh0Sharma/scram",
     "license": "https://opensource.org/license/mit",
     "description": "An open-source local Rust proxy for AI agent loop detection and measured-stop budgets.",
     "applicationCategory": "DeveloperApplication",
     "softwareVersion": "0.1.2",
-    "downloadUrl": "https://github.com/Vansh0Sharma/scram/releases/download/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz",
-    "releaseNotes": "https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2",
-    "operatingSystem": "Linux x86_64 (glibc; tested on Debian 12.15), macOS arm64 (source build)",
+    "downloadUrl": "https://getscram.netlify.app/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz",
+    "releaseNotes": "https://getscram.netlify.app/releases/v0.1.2",
+    "operatingSystem": "Linux x86_64 (glibc; tested on Debian 12.15)",
     "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" }
   }
   </script>
@@ -48,15 +47,15 @@
 <header class="site-header">
   <div class="identity">
     <a class="brand" href="#top">SCRAM</a>
-    <a class="release" data-event="release_clicked" data-location="header" data-version="v0.1.2" href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2">v0.1.2 · Linux Preview</a>
+    <a class="release" data-event="release_clicked" data-location="header" data-version="v0.1.2" href="/releases/v0.1.2">v0.1.2 · Linux Preview</a>
   </div>
   <button id="menu" aria-expanded="false" aria-controls="navigation" hidden>Menu</button>
   <nav id="navigation" aria-label="Main navigation">
     <a href="#how" data-event="how_it_works_clicked" data-location="header">How it works</a>
     <a href="#calculator" data-event="calculator_opened" data-location="header">Calculator</a>
     <a href="#start" data-event="get_started_clicked" data-location="header">Installation</a>
-    <a href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md" data-event="docs_opened" data-location="header">Docs</a>
-    <a href="https://github.com/Vansh0Sharma/scram" data-event="github_clicked" data-location="header">GitHub ↗</a>
+    <a href="/docs" data-event="docs_opened" data-location="header">Docs</a>
+    <a href="/contact" data-event="contact_clicked" data-location="header">Support</a>
   </nav>
 </header>
 <main id="main">
@@ -64,13 +63,13 @@
     <div class="hero-copy">
       <p class="eyebrow"><span class="dot"></span> Open source · Built with Rust</p>
       <h1>Your AI agents<br> need a <em>circuit breaker.</em></h1>
-      <p class="intro">Stop runaway tool loops, set agent budgets, and track model usage with a local Rust proxy.</p>
+      <p class="intro">Stop runaway tool loops, set agent budgets, and track model usage with Scram, a free local-first Rust proxy.</p>
       <div class="actions">
-        <a class="primary" data-event="linux_download_clicked" data-location="hero" data-version="v0.1.2" data-download="linux_x86_64" href="https://github.com/Vansh0Sharma/scram/releases/download/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz">Download for Linux ↓</a>
+        <a class="primary" data-event="linux_download_clicked" data-location="hero" data-version="v0.1.2" data-download="linux_x86_64" href="/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz">Download for Linux ↓</a>
         <a id="run" href="#demo">▷ Run demo</a>
-        <a href="https://github.com/Vansh0Sharma/scram" data-event="github_clicked" data-location="hero">View on GitHub ↗</a>
+        <a href="/docs" data-event="docs_opened" data-location="hero">Read the docs ↗</a>
       </div>
-      <div class="hero-meta">Linux x86_64 · glibc · 14.66 MB · Pre-release <a class="under" href="#start" data-setup="source" data-event="get_started_clicked" data-location="hero" data-operating-system="source">Other platforms? Build from source.</a></div>
+      <div class="hero-meta">Linux x86_64 · glibc · 14.66 MB · Pre-release <a class="under" href="/docs#install">Supported platforms</a></div>
     </div>
     <button class="machine" type="button" aria-labelledby="signal machine-action" data-state="ready">
       <svg viewBox="0 0 660 440" aria-hidden="true" class="wiring">
@@ -101,7 +100,7 @@
       <p id="announcement" class="sr-only" role="status"></p>
       <noscript><p>Enable JavaScript to run the simulations.</p></noscript>
     </div>
-    <p class="record"><a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/docs/mock-tui.gif" data-event="terminal_recording_clicked" data-location="demo">▷ Watch the real terminal recording ↗</a></p>
+    <p class="record"><a class="under" href="/docs#quickstart" data-event="get_started_clicked" data-location="demo">▷ Run the offline terminal demo</a></p>
   </div>
 
   <div class="metrics" aria-label="Scram v0.1.2 preview measurements">
@@ -119,7 +118,7 @@
     <p>First TUI frame is the median of ten elapsed times from launching the installed offline mock in a 110 × 26 pseudo-terminal to observing the initial dashboard markers. Peak mock RSS is the median of ten headless mock runs, measured with <code>wait4</code> (19,572 KiB).</p>
     <p><code>cargo test --locked</code> recorded 89 passed, zero failed, and one ignored for the release revision on the same native Linux runner.</p>
     <p>The Ollama count is from a separate arm64 macOS experiment with Qwen3. The local access log recorded zero upstream requests during the blocked retry. <a class="under" href="/docs/ollama-verification" data-event="docs_opened" data-location="documentation">Read the Ollama verification report</a>.</p>
-    <p><a class="under" href="https://github.com/Vansh0Sharma/scram/actions/runs/51993107824">Native Linux verification ↗</a> · <a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/scripts/verify-linux-release.py">Measurement script ↗</a> · <a class="under" href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2">Release assets ↗</a></p>
+    <p><a class="under" href="/releases/v0.1.2">Read the release notes and download the verified archive</a>.</p>
   </dialog>
 
   <section id="problem">
@@ -172,8 +171,7 @@
       </dl>
       <p class="fine">Scram v0.1.2 source build · Ollama 0.40.21 · Qwen3 4B · macOS arm64. Upstream counts came from Ollama’s access log.</p>
       <a class="under" href="/docs/ollama-verification" data-event="docs_opened" data-location="documentation">Verification report and reproduction ↗</a>
-      <a class="under" data-event="ollama_guide_clicked" data-location="documentation" data-provider="ollama" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md#connect-a-local-ollama-model">Ollama setup ↗</a>
-      <a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/tests/http.rs">HTTP enforcement tests ↗</a>
+      <a class="under" data-event="ollama_guide_clicked" data-location="documentation" data-provider="ollama" href="/docs#ollama">Ollama setup ↗</a>
     </div>
   </section>
 
@@ -209,23 +207,27 @@
     <div>
       <p class="eyebrow">06 / INSTALLATION</p>
       <h2>Run your first <em>session.</em></h2>
-      <p>Install the Linux preview or build from source, run the credential-free mock, then connect your provider when you’re ready.</p>
-      <p><a class="under" data-event="sdk_guide_clicked" data-location="quickstart" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/SDK-QUICKSTART.md">SDK integration guide ↗</a></p>
+      <p>Install the Linux x86_64 preview, run the credential-free mock, then connect your provider when you’re ready.</p>
+      <p><a class="under" data-event="sdk_guide_clicked" data-location="quickstart" href="/docs#routes">SDK integration guide ↗</a></p>
     </div>
     <div class="panel quick">
       <div class="tabs" id="setup" role="tablist" aria-label="Installation and integrations"></div>
       <div role="tabpanel" id="setup-panel" tabindex="0">
         <p id="prerequisites"></p>
-        <pre class="command"><code id="command">scram --mock --tui</code></pre>
+        <pre class="command"><code id="command">work=$(mktemp -d) &amp;&amp;
+  cd "$work" &amp;&amp;
+  curl -fO https://getscram.netlify.app/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz &amp;&amp;
+  curl -fO https://getscram.netlify.app/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz.sha256 &amp;&amp;
+  sha256sum -c scram-0.1.2-linux-x86_64.tar.gz.sha256 &amp;&amp;
+  tar -xzf scram-0.1.2-linux-x86_64.tar.gz &amp;&amp;
+  install -Dm755 scram-0.1.2-linux-x86_64/scram "$HOME/.local/bin/scram" &amp;&amp;
+  export PATH="$HOME/.local/bin:$PATH" &amp;&amp;
+  scram --version</code></pre>
         <button id="copy" class="control" type="button">Copy commands</button>
         <span id="copy-status" role="status"></span>
         <p id="next"></p>
-        <a id="more" class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md" >Installation guide ↗</a>
-        <a id="checksum" data-event="checksum_download_clicked" data-location="quickstart" data-version="v0.1.2" data-download="linux_checksum" class="under" href="https://github.com/Vansh0Sharma/scram/releases/download/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz.sha256">Linux SHA-256 file ↓</a>
-        <div id="source-downloads" hidden>
-          <a class="under" data-event="source_download_clicked" data-location="quickstart" data-download="source_archive" data-version="v0.1.2" href="https://github.com/Vansh0Sharma/scram/releases/download/v0.1.2/scram-0.1.2.crate">Verified source archive ↓</a>
-          <a class="under" data-event="checksum_download_clicked" data-location="quickstart" data-download="source_checksum" data-version="v0.1.2" href="https://github.com/Vansh0Sharma/scram/releases/download/v0.1.2/scram-0.1.2.crate.sha256">Source SHA-256 file ↓</a>
-        </div>
+        <a id="more" class="under" href="/docs" >Installation guide ↗</a>
+        <a id="checksum" data-event="checksum_download_clicked" data-location="quickstart" data-version="v0.1.2" data-download="linux_checksum" class="under" href="/downloads/v0.1.2/scram-0.1.2-linux-x86_64.tar.gz.sha256">Linux SHA-256 file ↓</a>
       </div>
     </div>
   </section>
@@ -240,8 +242,8 @@
       <button class="control" type="button" data-outcome="installation_problem">Had trouble getting started</button>
     </div>
     <p role="status" class="fine"></p>
-    <p><a class="under" data-event="bug_report_clicked" data-location="feedback" href="https://github.com/Vansh0Sharma/scram/issues/new?title=Installation%20feedback&amp;body=OS%20and%20architecture%3A%0AScram%20version%3A%0AInstallation%20method%3A%0AExpected%20and%20actual%20behavior%3A%0ASteps%20to%20reproduce%3A%0ARedacted%20error%20output%3A">Share feedback on GitHub ↗</a></p>
-    <p class="fine">GitHub issues are public. Remove credentials and private information before posting.</p>
+    <p><a class="under" data-event="bug_report_clicked" data-location="feedback" href="mailto:openrustdev@gmail.com?subject=Scram%20installation%20feedback">Share installation feedback</a></p>
+    <p class="fine">Remove credentials and private information before sharing feedback.</p>
   </section>
 
   <section id="privacy" class="split">
@@ -250,7 +252,7 @@
       <h2>Your monitoring runs <em>locally.</em></h2>
       <p>Scram tracks usage and detects loops on your machine. Its SQLite database stores local telemetry. Model requests go to the upstream provider you configure.</p>
       <p>Optional website analytics apply to this site only. Manage your choice from Analytics preferences in the footer.</p>
-      <p><a class="under" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md#privacy-and-local-operation">Local operation details ↗</a></p>
+      <p><a class="under" href="/docs#privacy">Local operation details ↗</a></p>
     </div>
     <img src="assets/local-crop.webp" srcset="assets/local-small.webp 416w, assets/local-crop.webp 757w" sizes="(max-width: 760px) min(92vw, 560px), min(44vw, 560px)" width="757" height="464" loading="lazy" decoding="async" alt="Scram signal lines feeding a local SQLite telemetry store">
   </section>
@@ -273,39 +275,39 @@
     <p class="eyebrow">SCRAM CLOUD · EXPLORATORY</p>
     <h2>Running agents across a team?</h2>
     <p>We’re exploring shared budgets, centralized monitoring, team policies, and incident alerts.</p>
-    <a class="under" data-event="cloud_interest_clicked" data-location="community" href="https://github.com/Vansh0Sharma/scram/issues/new?title=Scram%20Cloud%20interest&amp;body=What%20would%20help%20your%20team%20run%20agent%20workflows%3F">I’m interested in Scram Cloud →</a>
-    <p class="fine">GitHub issues are public. Please keep sensitive information out of your feedback.</p>
+    <a class="under" data-event="cloud_interest_clicked" data-location="community" href="mailto:openrustdev@gmail.com?subject=Scram%20Cloud%20interest">I’m interested in Scram Cloud →</a>
+    <p class="fine">Keep sensitive information out of your feedback.</p>
   </section>
   <section id="community" class="compact">
     <h2>Help shape Scram.</h2>
     <p>Running an agent workflow? Tell us where it gets stuck.</p>
     <div class="actions">
-      <a class="control" data-event="bug_report_clicked" data-location="community" href="https://github.com/Vansh0Sharma/scram/issues/new?title=Bug%3A%20&amp;body=Scram%20version%20and%20platform%3A%0A%0ASteps%20to%20reproduce%3A%0A%0AExpected%20and%20observed%20behavior%3A%0A%0APlease%20remove%20secrets%20from%20any%20output.">Report a bug</a>
-      <a class="control" data-event="feature_request_clicked" data-location="community" href="https://github.com/Vansh0Sharma/scram/issues/new?title=Feature%3A%20&amp;body=Workflow%20and%20problem%3A%0A%0AWhat%20would%20help%3F">Request a feature</a>
-      <a class="control" href="https://github.com/Vansh0Sharma/scram" data-event="github_clicked" data-location="community">Star on GitHub ↗</a>
+      <a class="control" data-event="bug_report_clicked" data-location="community" href="/contact#support">Report a bug</a>
+      <a class="control" data-event="feature_request_clicked" data-location="community" href="mailto:openrustdev@gmail.com?subject=Scram%20feature%20request">Request a feature</a>
+      <a class="control" href="/contact" data-event="contact_clicked" data-location="community">Contact the maintainer</a>
     </div>
   </section>
   <section class="end">
     <h2>Catch the next <em>loop.</em></h2>
     <div class="actions">
       <a href="#start" class="primary" data-event="get_started_clicked" data-location="footer">Try Scram →</a>
-      <a class="control" href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md" data-event="docs_opened" data-location="footer">Read the docs ↗</a>
+      <a class="control" href="/docs" data-event="docs_opened" data-location="footer">Read the docs ↗</a>
     </div>
   </section>
 </main>
 <footer>
   <a class="brand" href="#top">SCRAM</a>
   <nav aria-label="Footer">
-    <a href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/LICENSE">MIT License</a>
-    <a href="https://github.com/Vansh0Sharma/scram/releases/tag/v0.1.2" data-event="release_clicked" data-location="footer" data-version="v0.1.2">Release</a>
+    <a href="/docs#license">MIT License</a>
+    <a href="/releases/v0.1.2" data-event="release_clicked" data-location="footer" data-version="v0.1.2">Release</a>
     <a href="/contact#support" data-event="contact_clicked" data-location="footer">Report an issue</a>
-    <a href="https://github.com/Vansh0Sharma/scram/issues/new?title=Feature%3A%20" data-event="feature_request_clicked" data-location="footer">Request a feature</a>
+    <a href="mailto:openrustdev@gmail.com?subject=Scram%20feature%20request" data-event="feature_request_clicked" data-location="footer">Request a feature</a>
     <a href="/contact" data-event="contact_clicked" data-location="footer">Contact</a>
     <a href="/#privacy">Privacy</a>
     <button type="button" data-preferences>Analytics preferences</button>
-    <a href="https://github.com/Vansh0Sharma/scram" data-event="github_clicked" data-location="footer">GitHub ↗</a>
-    <a href="https://github.com/Vansh0Sharma/scram/blob/v0.1.2/README.md" data-event="docs_opened" data-location="footer">Docs</a>
-    <a data-event="contributors_clicked" data-location="footer" href="https://github.com/Vansh0Sharma/scram/graphs/contributors">Contributors</a>
+
+    <a href="/docs" data-event="docs_opened" data-location="footer">Docs</a>
+
   </nav>
 </footer>
 </body>

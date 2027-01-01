@@ -6,7 +6,7 @@ Scram is an open-source project maintained by Vansh Sharma. These terms describe
 
 ## Software and prereleases
 
-Scram is available under the [MIT License](https://github.com/Vansh0Sharma/scram/blob/v0.1.2/LICENSE). The license governs software use, redistribution, and warranty terms. The v0.1.2 Linux build is a prerelease. Its platform support, features, and behavior may change.
+Scram is available under the [MIT License](/docs#license). The license governs software use, redistribution, and warranty terms. The v0.1.2 Linux build is a prerelease. Its platform support, features, and behavior may change.
 
 ## Budgets and model providers
 
